@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from pydantic import Field
+from typing import Any
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -42,6 +43,17 @@ class Settings(BaseSettings):
     service_area_max_lat: float = Field(default=22.95)
     service_area_min_lon: float = Field(default=-98.45)
     service_area_max_lon: float = Field(default=-97.80)
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            cleaned = value.strip()
+            if cleaned.startswith("postgres://"):
+                return "postgresql+asyncpg://" + cleaned.removeprefix("postgres://")
+            if cleaned.startswith("postgresql://"):
+                return "postgresql+asyncpg://" + cleaned.removeprefix("postgresql://")
+        return value
 
     def validate_runtime_security(self) -> None:
         """Fail-closed en entornos no-development si existen secretos o bypasses inseguros."""

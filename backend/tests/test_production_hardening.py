@@ -296,3 +296,15 @@ def test_excel_export_neutralizes_formula_injection() -> None:
     assert ws.cell(row=2, column=4).value == "'=CMD|' /C calc'!A0"
     assert ws.cell(row=2, column=6).value == "'+SUM(A1:A2)"
     assert ws.cell(row=2, column=17).value == "'@HYPERLINK(\"http://evil\")"
+
+
+def test_settings_normalizes_railway_postgres_database_url() -> None:
+    from app.core.config import Settings
+
+    s1 = Settings(database_url="postgresql://user:pass@postgres.railway.internal:5432/postgis_db")
+    s2 = Settings(database_url="postgres://user:pass@host:5432/db")
+    s3 = Settings(database_url="postgresql+asyncpg://user:pass@host:5432/db")
+
+    assert s1.database_url == "postgresql+asyncpg://user:pass@postgres.railway.internal:5432/postgis_db"
+    assert s2.database_url == "postgresql+asyncpg://user:pass@host:5432/db"
+    assert s3.database_url == "postgresql+asyncpg://user:pass@host:5432/db"
