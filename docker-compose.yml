@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: dbacenso-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dbacenso}
+      POSTGRES_USER: ${POSTGRES_USER:-dbacenso}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - dbacenso_pgdata:/var/lib/postgresql/data
+      - ./backend/sql/00_enable_postgis.sql:/docker-entrypoint-initdb.d/00_enable_postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dbacenso} -d ${POSTGRES_DB:-dbacenso}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dbacenso-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-dbacenso}:${POSTGRES_PASSWORD:-changeme_local_dev}@postgres:5432/${POSTGRES_DB:-dbacenso}
+      MIN_SUPPORTED_APP_VERSION: ${MIN_SUPPORTED_APP_VERSION:-1.0.0}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:8080","http://127.0.0.1:8080"]}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:-change_this_to_a_long_random_32_byte_secret}
+      ADMIN_JWT_TTL_SECONDS: ${ADMIN_JWT_TTL_SECONDS:-28800}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      ADMIN_ALLOW_DEV_BYPASS: ${ADMIN_ALLOW_DEV_BYPASS:-false}
+      AUTO_BOOTSTRAP: ${AUTO_BOOTSTRAP:-true}
+      API_WORKERS: ${API_WORKERS:-2}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,172.16.0.0/12,10.0.0.0/8}
+    volumes:
+      - ./backend/static/maps:/app/static/maps:ro
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)\""]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 6
+
+  web:
+    build:
+      context: ./web-dashboard
+      dockerfile: Dockerfile
+    container_name: dbacenso-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  dbacenso_pgdata:

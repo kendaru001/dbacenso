@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DBA Censo</string>
+    <string name="tracking_channel_name">Rastreo GPS en campo</string>
+    <string name="tracking_notification_title">Recorrido activo</string>
+    <string name="tracking_notification_text">Registrando ruta GPS de censo DBA.</string>
+</resources>

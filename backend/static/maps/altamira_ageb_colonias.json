@@ -1,0 +1,2607 @@
+{
+  "municipality": "Altamira, Tamaulipas",
+  "cvegeo": "28003",
+  "generated_at": "2026-12-09T17:03:24.386704+00:00",
+  "official_colonias": [
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "20 de Noviembre"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Adolfo López Mateos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Alameda"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Alameda I"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Alameda II"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Alejandro Briones"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Alejandro Briones Sector 2"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Unidad Habitacional",
+      "name": "Altamira II Petrolera"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Altamira Sector 2"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Altamira Sector 3"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Altamira Sector 4"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Adolfo López Mateos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Adolfo López Mateos Norte"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Altamira Sector 4"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Emilio Portes Gil"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Emilio Portes Gil Sector 1"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Francisco Villa"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Independencia"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Lázaro Cárdenas"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Magdaleno Aguilar"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Melchor Ocampo"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación Venustiano Carranza"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ampliación los Pinos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Campanario Residencial"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Campestre Laguna"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Campo Tamaulipas"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Cesar López de Lara"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Diana Laura Riojas de Colosio"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Educación"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "El Abedul"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "El Edén"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "El Nogal"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "El Pedregal"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Emilio Portes Gil"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Encinos Norte"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Enrique Cárdenas González"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Enrique Cárdenas González Centro"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Felipe Carrillo Puerto"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Fidel Velázquez"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Francisco Villa"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Guadalupe Victoria"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Independencia"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Industrial Guerrero"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Infonavit Fidel Velázquez"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ixtapa"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Jardines de Altamira"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Jardines de Altamira"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Unidad Habitacional",
+      "name": "Jardines de Champayán"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Jardín Real"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Juan de Villatoro"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "La Florida"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "La Florida II"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "La Joya"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "La Potosina"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "La Unión"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Laguna Florida"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Las Blancas"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Las Fuentes"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Las Garzas II"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Las Grullas"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Las Margaritas"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "León F. Gual Sector 1"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "León F. Gual Sector 2"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Los Almendros"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Unidad Habitacional",
+      "name": "Los Almendros"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Laureles"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Los Mangos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Mangos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Los Naranjos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Los Obeliscos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Pinos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Presidentes Sector 1"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Presidentes Sector 2"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Presidentes Sector 3"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Presidentes Sector 4"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Presidentes Sector 5"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Los Presidentes Sector 6"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Los Sábalos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Luis Donaldo Colosio"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Lázaro Cárdenas"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Magdaleno Aguilar"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Marismas I"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Marismas II"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Marismas III"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Martín A. Martínez"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Melchor Ocampo"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Nuevo México"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Pescadores I"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Pescadores II"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Petrolera"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Placeres del Campo"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Primavera Norte"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Privada Santiago"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Puerto Escondido"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Ramiro Peña (electricistas)"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Revolución Obrera"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Revolución Verde"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Roger Gómez"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Santa Ana"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Santa Ana"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Santa Clara"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Santo Domingo"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Sección 3 Petroleros"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Tampiquito"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Tercer Milenium"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Unidos Avanzamos"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Valle Esmeralda"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Valle Real"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Valle Verde"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Valles de España"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Venustiano Carranza"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Conjunto Habitacional",
+      "name": "Villa Diamante"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Unidad Habitacional",
+      "name": "Villas de Champayán"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Fraccionamiento",
+      "name": "Villas del Sol"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Villerías"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Zona Centro"
+    },
+    {
+      "cve_loc": "0001",
+      "locality": "Altamira",
+      "tipo": "Colonia",
+      "name": "Álamo"
+    },
+    {
+      "cve_loc": "0043",
+      "locality": "Cuauhtémoc",
+      "tipo": "Colonia",
+      "name": "Jardín"
+    },
+    {
+      "cve_loc": "0043",
+      "locality": "Cuauhtémoc",
+      "tipo": "Colonia",
+      "name": "La Esperanza"
+    },
+    {
+      "cve_loc": "0043",
+      "locality": "Cuauhtémoc",
+      "tipo": "Colonia",
+      "name": "Villa Cuauhtemoc"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "2 de Mayo"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Acapulquito"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Albañiles"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Alejandro Briones Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Alejandro Briones Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Alejandro Briones Sector 3"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Alejandro Briones Sector 4"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Alejandro Briones Sector 5"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Alejandro Briones Sector 6"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Ampliación Bahía"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Ampliación Loma Alta"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Ampliación Miramar Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Ampliación Miramar Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Ampliación Monte Alto Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Ampliación Primavera"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Américo Villarreal"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Andaluz"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Arboledas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Arecas 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Arecas 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Azteca"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Bahía"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Canarios"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Cancún"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Ninguno",
+      "name": "Central de Abastos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Colinas de Altamira"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Colinas de Champayán Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Colinas de Champayán Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Colinas de la Laguna"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Comercial Fimex"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Corredor Industrial"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "De los Ríos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Dunas Doradas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Ejido",
+      "name": "El Contadero"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "El Mundo"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "El Triunfo"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Emiliano Zapata"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Encinos Residencial"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Floresta"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Francisco I. Madero"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Fundadores"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Ganadera"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Conjunto Habitacional",
+      "name": "Gema"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Guadalupe Cervantes"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Habitacional"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Hacienda las Palmas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Huatulco"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Huatulquito"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Jardines de Arboledas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Jazmín"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "José María Morelos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "José de Escandón"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Juan Genaro de la Portilla"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Justo Sierra"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "La Españita"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "La Esperanza Sur"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "La Retama"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "La Retama"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Laguna de la Puerta"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Lagunas de Miralta"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Las Adelitas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Las Alamedas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Las Brisas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Las Flores"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Las Haciendas I"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Las Haciendas II"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Las Palmas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Licenciado Benito Juárez"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Loma Alta"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Loma de Rosales"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Lomas Campestres"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Lomas de Altamira"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Lomas de Miralta"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Lomas de Monte Alto"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Lomas de Valle Verde"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Los Arados"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Conjunto Habitacional",
+      "name": "Los Arrecifes"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Los Encinos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Los Fresnos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Los Olivos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Los Prados"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Miramar"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Monte Alto"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Monte Alto Antiguo"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Monte Alto Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Monte Alto Sector 3"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Monte de los Olivos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Municipios Libres"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Municipios Libres Sector las Negras"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Nuevo Lomas del Real"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Nuevo Madero Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Nuevo Madero Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Nuevo Madero Sector 3"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Nuevo Madero Sector 4"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Nuevo Tampico Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Nuevo Tampico Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Náutico Residencial"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Conjunto Habitacional",
+      "name": "Palmares"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Conjunto Habitacional",
+      "name": "Paraíso"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Paseo Real"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Plomeros"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Primavera"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Punta Laguna"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Residencial Loma Bonita"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Conjunto Habitacional",
+      "name": "Residencial Real Campestre"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Residencial Villas de las Flores"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Rinconada de la Aurora"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "San Antonio"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "San Arnoldo"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "San Jacinto"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Conjunto Habitacional",
+      "name": "San Ángel"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Santa Elena Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Santa Elena Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Santa Elena Sector 3"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Santa Mónica"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Santo Tomas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Satélite Chapala"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Serapio Venegas Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Serapio Venegas Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Sotavento"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Tamaulipas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Tampico Altamira Sector 1"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Tampico Altamira Sector 2"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Tampico Altamira Sector 3"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Tampico Altamira Sector 4"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Colonia",
+      "name": "Unidad Satélite Morelos"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Valle Dorado"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Valle Esmeralda"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Ejido",
+      "name": "Vega de Esteros"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Villas Náutico"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Villas de Altamira"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Villas de las Rosas"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Villas del Sol"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Villas del Sol II"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Villas del Sol III"
+    },
+    {
+      "cve_loc": "0122",
+      "locality": "Miramar",
+      "tipo": "Fraccionamiento",
+      "name": "Vista Laguna"
+    }
+  ],
+  "ageb_lookup": {
+    "AGEB-0001-1201": {
+      "colonia": "Colonia Martín A. Martínez",
+      "road": "Carretera Puerto Industrial",
+      "postcode": "89603",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0001-0805": {
+      "colonia": "Colonia Guadalupe Victoria",
+      "road": "Calle Josefa Ortiz de Domínguez",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2337": {
+      "colonia": "Fraccionamiento Villas Náutico",
+      "road": "Calle Soria",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-195A": {
+      "colonia": "Fraccionamiento Infonavit Fidel Velázquez",
+      "road": "Andador Barra de San Vicente",
+      "postcode": "89607",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2248": {
+      "colonia": "Colonia Ampliación Adolfo López Mateos Norte",
+      "road": "Privada D",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-1521": {
+      "colonia": "Villa Cuauhtémoc · Enrique Cárdenaz",
+      "road": "Enrique Cárdenaz",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0122-1324": {
+      "colonia": "Colonia Las Brisas",
+      "road": "Calle Río Usumacinta",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1184": {
+      "colonia": "Colonia Revolución Obrera",
+      "road": "Carretera Tampico-Mante",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2182": {
+      "colonia": "Colonia Las Adelitas",
+      "road": "Callejón Carolina",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1930": {
+      "colonia": "Colonia Nuevo México",
+      "road": "Calle Colima",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-124A": {
+      "colonia": "Monte Alto Sipobladur",
+      "road": "Calle 11",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0595": {
+      "colonia": "Colonia Miramar S1",
+      "road": "Calle Sexta",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1926": {
+      "colonia": "Unidad Habitacional Jardines de Champayán",
+      "road": "Calle Laguna del Chairel",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1502": {
+      "colonia": "Fraccionamiento Corredor Industrial",
+      "road": "Calle C7 Sur",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1108": {
+      "colonia": "Colonia Emiliano Zapata",
+      "road": "Calle General Francisco Villa",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-238A": {
+      "colonia": "Fraccionamiento Arecas",
+      "road": "Calle Naranjo",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0491": {
+      "colonia": "Colonia Emilio Portes Gil",
+      "road": "Calle Ornato",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1856": {
+      "colonia": "Colonia Emilio Portes Gil",
+      "road": "Calle Fundo Legal",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1733": {
+      "colonia": "Colonia San Antonio",
+      "road": "Calle Madrid",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-2356": {
+      "colonia": "Villa Cuauhtémoc · Carretera Tampico-Ciudad Mante",
+      "road": "Carretera Tampico-Ciudad Mante",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0122-0631": {
+      "colonia": "Colonia Serapio Venegas Sector 2",
+      "road": "Calle Licenciado Emilio Portes Gil",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0523": {
+      "colonia": "Colonia Santo Domingo",
+      "road": "Popotla",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0190": {
+      "colonia": "Colonia Centro",
+      "road": "Calle Licenciado Benito Juárez",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0345": {
+      "colonia": "Colonia Tampico Altamira Sector 3",
+      "road": "Calle Gustavo Díaz Ordaz",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0237": {
+      "colonia": "Colonia Antigua Petrolera",
+      "road": "Calle Altamira",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-117A": {
+      "colonia": "Colonia Dunas Doradas",
+      "road": "Privada Río Usumacinta",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1343": {
+      "colonia": "Colonia Nuevo Lomas del Real",
+      "road": "Calle Miguel Hidalgo y Costilla",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-0970": {
+      "colonia": "Villa Cuauhtémoc · Calle Enrique Cárdenas González",
+      "road": "Calle Enrique Cárdenas González",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0122-0896": {
+      "colonia": "Colonia Nuevo Madero Sector 2",
+      "road": "Calle Golfo de Baja California",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1305": {
+      "colonia": "Fraccionamiento Alejandro Briones Sector 4",
+      "road": "Calle Alcatraz",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-074A": {
+      "colonia": "Colonia 20 de Noviembre",
+      "road": "Sor Juana Ines de la Cruz",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1860": {
+      "colonia": "Colonia Villerías",
+      "road": "Calle Villa Carrillo",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1466": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": "Francisco Márquez",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1377": {
+      "colonia": "Colonia Tampico Altamira Sector 3",
+      "road": "Periférico Libramiento Poniente de Tampico",
+      "postcode": "89318",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0608": {
+      "colonia": "Colonia Nuevo Tampico Sector 1",
+      "road": "Calle 20 de Noviembre",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0909": {
+      "colonia": "Colonia Nuevo Tampico Sector 1",
+      "road": "Avenida 18 de Marzo",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1273": {
+      "colonia": "Fraccionamiento Alejandro Briones Sector 1",
+      "road": "Calle Violeta",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0487": {
+      "colonia": "Colonia Emilio Portes Gil",
+      "road": "Calle Baja California",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1095": {
+      "colonia": null,
+      "road": "Boulevard Ignacio Allende",
+      "postcode": "89600",
+      "source": "nominatim_road"
+    },
+    "AGEB-0001-2017": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": "Calle 5",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2233": {
+      "colonia": "Fraccionamiento Villas Náutico",
+      "road": "Calle Aragón",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0720": {
+      "colonia": "Colonia Enrique Cárdenas González",
+      "road": "Calle Mérida",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1470": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": "Lerdo de Tejada",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2430": {
+      "colonia": "Fraccionamiento Municipios Libres Sector las Negras",
+      "road": "Calle Municipio de Mante",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0186": {
+      "colonia": "Colonia Centro",
+      "road": "Calle Miguel Hidalgo y Costilla",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0326": {
+      "colonia": "Corredor Industrial Altamira",
+      "road": "Avenida de la Industria",
+      "postcode": "89604",
+      "source": "inegi_industrial_fallback"
+    },
+    "AGEB-0001-0754": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": "Privada Tamaulipas",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2500": {
+      "colonia": "Fracc. Canarios",
+      "road": "Jiguero",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1911": {
+      "colonia": "Fracc. Laguna Florida",
+      "road": "Chichorrera",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0504": {
+      "colonia": "Colonia Altamira Sector 4",
+      "road": "Calle Sonora",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-2267": {
+      "colonia": "Villa Cuauhtémoc · Calle Nardo",
+      "road": "Calle Nardo",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0001-1752": {
+      "colonia": "Colonia Venustiano Carranza",
+      "road": "Carretera Puerto Industrial",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-149A": {
+      "colonia": "Colonia Jardines de Altamira",
+      "road": "Calle Venustiano Carranza",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2214": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": "Calle 9",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1803": {
+      "colonia": "Fracc. Villas de Altamira",
+      "road": "Calle C. 15",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1574": {
+      "colonia": "Fraccionamiento Corredor Industrial",
+      "road": "Calle Petrocel",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1818": {
+      "colonia": "Fracc. Fundadores",
+      "road": "Calle C-15",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-2271": {
+      "colonia": "Villa Cuauhtémoc · Privada Tulipanes",
+      "road": "Privada Tulipanes",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0122-2464": {
+      "colonia": "Colonia Las Adelitas",
+      "road": "Calle Angélica",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1269": {
+      "colonia": "Ampliacion Monte Alto Sector 2 y 3",
+      "road": "Calle Gardenia",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0218": {
+      "colonia": "Colonia Altamira Sector 3",
+      "road": "Calle México",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-131A": {
+      "colonia": "Colonia la Azteca",
+      "road": "Cuarta Avenida",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0773": {
+      "colonia": "Colonia Tampiquito",
+      "road": "Calle Guadalajara",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2036": {
+      "colonia": "Colonia Las Adelitas",
+      "road": "Maricela",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1131": {
+      "colonia": "Colonia Luis Donaldo Colosio",
+      "road": "Calle Emiliano Zapata",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2021": {
+      "colonia": "Colonia Primavera Norte",
+      "road": "Calle Azucena",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0311": {
+      "colonia": "Colonia Francisco I. Madero",
+      "road": "Calle Profesor Graciano Sánchez",
+      "postcode": "89604",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0122-1292": {
+      "colonia": "Colonia Las Brisas",
+      "road": "Calle Palo de Rosa",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1964": {
+      "colonia": "Conjunto Habitacional Los Naranjos",
+      "road": "Calle Tampico",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0877": {
+      "colonia": "Colonia Nuevo Madero Sector 2",
+      "road": "Calle Río Guaymas",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0612": {
+      "colonia": "Colonia Ampliación Miramar Sector 2",
+      "road": "Calle Puerto Rico",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-081A": {
+      "colonia": "Colonia Valle Verde",
+      "road": "Calle Cedro",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0862": {
+      "colonia": "Colonia Nuevo Madero Sector 2",
+      "road": "Privada Río Magdalena",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-188A": {
+      "colonia": "Ampliacion Doctor Leon F. Gual",
+      "road": "Calle Los Cabos",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1339": {
+      "colonia": "Fraccionamiento Morcasa",
+      "road": "Calle Flor de Loto",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1409": {
+      "colonia": "Colonia Nuevo Tampico Sector 2",
+      "road": "Calle Francisco I. Madero",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2163": {
+      "colonia": "Fracc. Santa Mónica",
+      "road": "Calle San Valentín",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2089": {
+      "colonia": "Fraccionamiento la Retama - Arecas 2",
+      "road": "Cerrada C-7",
+      "postcode": "89600",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0122-0379": {
+      "colonia": "Colonia Tampico Altamira Sector 4",
+      "road": "Calle Flores Magón",
+      "postcode": "89318",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2426": {
+      "colonia": "Fracc. Punta Laguna",
+      "road": "Garza Blanca",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0843": {
+      "colonia": "Colonia Centro",
+      "road": "Prolongación Ignacio Allende",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2411": {
+      "colonia": "Fraccionamiento Arecas",
+      "road": "Calle Fresno",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0788": {
+      "colonia": "Colonia Martín A. Martínez",
+      "road": "Calle Francisco I. Madero",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2303": {
+      "colonia": "Fraccionamiento Arecas",
+      "road": "Calle Nogal",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0275": {
+      "colonia": "Colonia Monte Alto Antiguo",
+      "road": "Avenida de la Industria",
+      "postcode": "89604",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0001-0839": {
+      "colonia": "Colonia Fidel Velázquez",
+      "road": "Calle Francisco I. Madero",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0580": {
+      "colonia": "Colonia Unidad Satélite Morelos",
+      "road": "Calle Júpiter",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-0701": {
+      "colonia": "Villa Cuauhtémoc · Calle Lirios",
+      "road": "Calle Lirios",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0122-0307": {
+      "colonia": "Colonia Francisco I. Madero",
+      "road": "Calle Emiliano Zapata",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1945": {
+      "colonia": "Colonia Campo Tamaulipas",
+      "road": null,
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0472": {
+      "colonia": "Colonia Emilio Portes Gil",
+      "road": "Calle Sonora",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0519": {
+      "colonia": "Colonia Altamira Sector 4",
+      "road": "Calle Eucalipto",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-028A": {
+      "colonia": "Colonia José de Escandón",
+      "road": "Privada Tampico",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0646": {
+      "colonia": "Colonia Primavera",
+      "road": "Calle Madrid",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-1112": {
+      "colonia": "Villa Cuauhtémoc · Calle Sinaloa",
+      "road": "Calle Sinaloa",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0122-1358": {
+      "colonia": "Colonia Lomas de Miralta",
+      "road": "Calle Ceiba",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0792": {
+      "colonia": "Colonia Guadalupe Victoria",
+      "road": "Calle Simón Bolívar",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-0699": {
+      "colonia": "Villa Cuauhtémoc · Calle Vicente Guerrero",
+      "road": "Calle Vicente Guerrero",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0001-1841": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": "Privada Solidaridad 6",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0383": {
+      "colonia": "Colonia Américo Villarreal",
+      "road": "Andador Clavel",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0665": {
+      "colonia": "Colonia Serapio Venegas Sector 2",
+      "road": "Calle 5 de Febrero",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0364": {
+      "colonia": "Fracc. Residencial Loma Bonita",
+      "road": "Privada Julio Reyes Cervera",
+      "postcode": "89318",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0400": {
+      "colonia": "Colonia Tampico Altamira Sector 1",
+      "road": "Calle General Lázaro Cárdenas del Río",
+      "postcode": "89318",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2591": {
+      "colonia": "Colonia Felipe Carrillo Puerto S-2",
+      "road": "Calle 6",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2074": {
+      "colonia": "Fracc. San Jacinto",
+      "road": null,
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-2360": {
+      "colonia": "Villa Cuauhtémoc · Calle Ignacio Zaragoza",
+      "road": "Calle Ignacio Zaragoza",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0043-0684": {
+      "colonia": "Villa Cuauhtémoc · Calle Mariano Matamoros",
+      "road": "Calle Mariano Matamoros",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0001-156A": {
+      "colonia": "Puerto Industrial Altamira",
+      "road": "Boulevard de los Ríos",
+      "postcode": "89603",
+      "source": "inegi_industrial_fallback"
+    },
+    "AGEB-0122-2549": {
+      "colonia": "Ejido El Contadero",
+      "road": "Calle 5",
+      "postcode": "89604",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0001-2553": {
+      "colonia": "Colonia Melchor Ocampo",
+      "road": null,
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2568": {
+      "colonia": "Colonia Diana Laura Riojas de Colosio",
+      "road": "Calle Constituciones",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2572": {
+      "colonia": "Monterrey",
+      "road": "Avenida Chilapilla",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0716": {
+      "colonia": "Fracc. Alejandro Briones Sector 1",
+      "road": "Calle Licenciado Benito Juárez",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1254": {
+      "colonia": "Fraccinamiento los Arados",
+      "road": "Calle Catorce",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2197": {
+      "colonia": "Fraccionamiento Villas Náutico",
+      "road": "Calle Aragón",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2394": {
+      "colonia": "Fraccionamiento Villas Náutico",
+      "road": "Calle Tamaro",
+      "postcode": "89318",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2106": {
+      "colonia": "Fracc. Colinas de Altamira",
+      "road": "Calle Baja California",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2445": {
+      "colonia": "Colonia Las Adelitas",
+      "road": "Callejón Elizabeth",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-067A": {
+      "colonia": "Colonia Tamaulipas",
+      "road": null,
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-245A": {
+      "colonia": "Fraccionamiento Las Haciendas I",
+      "road": "Cerrada Castilla",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2178": {
+      "colonia": "Fraccionamiento Las Haciendas I",
+      "road": "Calle Canarias",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2110": {
+      "colonia": "Fraccionamiento Las Haciendas I",
+      "road": "Calle Coruña",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2318": {
+      "colonia": "Fraccionamiento Las Haciendas I",
+      "road": "Calle Oviedo",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2093": {
+      "colonia": "Fracc. los Prados",
+      "road": "Real del Prado",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2290": {
+      "colonia": "Colonia La Esperanza Sur",
+      "road": "Calle Ilusión",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2498": {
+      "colonia": "Fraccionamiento Los Olivos",
+      "road": "Avenida Paseo Los Olivos",
+      "postcode": "89603",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0001-1998": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": "Privada B",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2252": {
+      "colonia": "Colonia Ampliación Adolfo López Mateos Norte",
+      "road": "Calle José María Bocanegra",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1517": {
+      "colonia": "Fracc. Municipios Libres",
+      "road": "Calle Municipio de Altamira",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1979": {
+      "colonia": "Colonia León F. Gual Sector 2",
+      "road": "Privada Torreón",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1644": {
+      "colonia": "Colonia Los Presidentes Sector 1",
+      "road": "Calle Roberto López Gali",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2623": {
+      "colonia": "Fracc. Unidos Avanzamos",
+      "road": "Calle Mata del Abra",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1983": {
+      "colonia": "Fraccionamiento Los Mangos",
+      "road": "Calle Naranja",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1875": {
+      "colonia": "Colonia Venustiano Carranza",
+      "road": "Calle José María Morelos y Pavón",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2587": {
+      "colonia": "Colonia Felipe Carrillo Puerto S-4",
+      "road": "Calle 6",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-206A": {
+      "colonia": "Fraccionamiento Santa Elena 2",
+      "road": "Calle Tucán",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2604": {
+      "colonia": "Colonia Los Pinos",
+      "road": "Calle Bugambilias",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2619": {
+      "colonia": "Fracc. Unidos Avanzamos",
+      "road": "Calle Bugambilias",
+      "postcode": "89602",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1790": {
+      "colonia": "Fracc. Arboledas",
+      "road": "Privada Fresno B",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0043-0928": {
+      "colonia": "Villa Cuauhtémoc · Calle México",
+      "road": "Calle México",
+      "postcode": null,
+      "source": "inegi_cuauhtemoc_fallback"
+    },
+    "AGEB-0122-2040": {
+      "colonia": "Colonia José María Morelos",
+      "road": "Calle Segunda",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0913": {
+      "colonia": "Colonia Bahía",
+      "road": "Privada Tampico",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1678": {
+      "colonia": "Fracc. Arboledas",
+      "road": "Calle Ficus",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1682": {
+      "colonia": "Fracc. San Jacinto",
+      "road": "Calle Vialidad Perímetro Duport",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0059": {
+      "colonia": "Fracc. Arboledas",
+      "road": null,
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-0881": {
+      "colonia": "Colonia Nuevo Madero Sector 3",
+      "road": "Privada Río Fuerte",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2286": {
+      "colonia": "Colonia Ampliación Adolfo López Mateos Norte",
+      "road": "Calle Solidaridad 8",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1907": {
+      "colonia": "Colonia Los Presidentes Sector 6",
+      "road": "Calle Genaro Ruiz",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2515": {
+      "colonia": "Fracc. Vista Laguna",
+      "road": null,
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0542": {
+      "colonia": "Fracc. el Edén",
+      "road": "Calle 6",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1235": {
+      "colonia": "Colonia Francisco Villa",
+      "road": "Calle Francisco I. Madero",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1216": {
+      "colonia": "Puerto Industrial Altamira",
+      "road": "Boulevard de los Ríos",
+      "postcode": "89603",
+      "source": "inegi_industrial_fallback"
+    },
+    "AGEB-0001-2002": {
+      "colonia": "Colonia Ampliación Adolfo López Mateos Norte",
+      "road": "Calle Medrano",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2375": {
+      "colonia": "Colonia Adolfo López Mateos",
+      "road": null,
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1220": {
+      "colonia": "Colonia Centro",
+      "road": "Boulevard Ignacio Allende",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2322": {
+      "colonia": "Fracc. Canarios",
+      "road": "Arao",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1288": {
+      "colonia": "Colonia Lomas Campestres",
+      "road": "Privada Cerezo",
+      "postcode": "89600",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2638": {
+      "colonia": "Puerto Industrial Altamira",
+      "road": null,
+      "postcode": "89603",
+      "source": "inegi_industrial_fallback"
+    },
+    "AGEB-0122-0576": {
+      "colonia": "Colonia Satélite Chapala",
+      "road": "Calle Laguna del Conejo",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2534": {
+      "colonia": "Fraccionamiento Arecas",
+      "road": "Calle C11",
+      "postcode": "89600",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0122-2055": {
+      "colonia": "Fracc. Colinas de Altamira",
+      "road": "Calle Zacatecas",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2407": {
+      "colonia": "Fracc. Jardines de Arboledas",
+      "road": "Calle Ocotea",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-220A": {
+      "colonia": "Colonia Ampliación Adolfo López Mateos Norte",
+      "road": "Calle Medrano",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-213A": {
+      "colonia": "Colonia Las Palmas",
+      "road": "Privada Hacienda del Marqués",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1822": {
+      "colonia": "Fracc. Fundadores",
+      "road": "Calle C-15",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2483": {
+      "colonia": "Fracc. los Olivos",
+      "road": "Privada Olivo 211",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2642": {
+      "colonia": "Fracc. Arboledas",
+      "road": null,
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2479": {
+      "colonia": "Fraccionamiento Arboledas",
+      "road": "Calle Nogal",
+      "postcode": "89603",
+      "source": "nominatim_multipoint+inegi"
+    },
+    "AGEB-0122-2125": {
+      "colonia": "Fracc. Paseo Real",
+      "road": "Calle Valle de Plata",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-1659": {
+      "colonia": "Colonia Los Presidentes Sector 2",
+      "road": "Calle Bartolo de León Andrade",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2229": {
+      "colonia": "Puerto Industrial Altamira",
+      "road": "Calle Bartolo de León",
+      "postcode": "89603",
+      "source": "inegi_industrial_fallback"
+    },
+    "AGEB-0001-1894": {
+      "colonia": "Colonia Los Presidentes Sector 3",
+      "road": "José Siedra Morales Sur",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-0824": {
+      "colonia": "Colonia Lázaro Cárdenas",
+      "road": "Calle Guadalupe Victoria",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0001-2159": {
+      "colonia": "Fracc. Valle Esmeralda",
+      "road": "Valle de Onix",
+      "postcode": "89603",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-2144": {
+      "colonia": "Fracc. Náutico Residencial",
+      "road": "Calle Mayorca",
+      "postcode": "89604",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1381": {
+      "colonia": "Conjunto Habitacional Residencial Real Campestre",
+      "road": "Privada Hacienda la Calera",
+      "postcode": "89318",
+      "source": "nominatim+inegi"
+    },
+    "AGEB-0122-1362": {
+      "colonia": "Fracc. Lagunas de Miralta",
+      "road": "Calle Laguna de Champayán Norte",
+      "postcode": "89318",
+      "source": "nominatim+inegi"
+    }
+  }
+}

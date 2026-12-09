@@ -1,0 +1,42 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Env y secretos locales
+.env
+.env.*
+!.env.example
+
+# Android / Gradle / Firma Release
+android-app/.gradle/
+android-app/.kotlin/
+android-app/build/
+android-app/**/build/
+android-app/local.properties
+android-app/.idea/
+*.iml
+*.apk
+*.aab
+*.jks
+*.keystore
+android-app/keystore.properties
+android-app/release-signing/
+android-app/release-dist/
+
+# Web Dashboard (Node / Vite / TypeScript)
+web-dashboard/node_modules/
+web-dashboard/dist/
+web-dashboard/.vite/
+*.tsbuildinfo
+
+# Mapas temporales / raster pesados (altamira_28003.pmtiles de 3.16 MB sí se versiona para despliegue offline)
+backend/static/maps/*.mbtiles
+*.pmtiles.tmp
