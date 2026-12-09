@@ -73,6 +73,21 @@ El Panel Web GIS quedará en `http://localhost:8080` y la API en `http://localho
 
 ---
 
+## 5.1. Despliegue Separado en Nube (Frontend en Vercel + Backend PostGIS en Railway/Render/VPS)
+
+Si deseas alojar el Panel Web GIS en **Vercel** conectado a GitHub:
+
+1. **Backend + PostgreSQL/PostGIS (Railway / Render / VPS Docker):**
+   - Crea un servicio de base de datos PostgreSQL con extensión **PostGIS** (`postgis/postgis:16-3.4`).
+   - Despliega la carpeta `backend/` usando `backend/Dockerfile` (`static/` ya va embebido y escucha automáticamente en `${PORT:-8000}`).
+   - Configura `APP_ENV=production`, `ADMIN_ALLOW_DEV_BYPASS=false`, `AUTO_BOOTSTRAP_INEGI=true` y en `CORS_ORIGINS` incluye la URL de Vercel (ej. `["https://dbacenso.vercel.app"]`).
+2. **Frontend Web GIS en Vercel (`web-dashboard/`):**
+   - En Vercel selecciona `kendaru001/dbacenso` con **Root Directory = `web-dashboard`** (ya incluye `web-dashboard/vercel.json`).
+   - Configura la variable de entorno **`VITE_API_BASE_URL`** con la URL HTTPS del backend (sin `/` final).
+   - Pulsa **Deploy**.
+
+---
+
 ## 6. Configuración Android (`debug` vs `release`) y Recomendaciones Xiaomi / MIUI
 
 - **`debug` (`android-app/app/build.gradle.kts`):** apunta por defecto a `http://127.0.0.1:8000` para pruebas vía `adb reverse tcp:8000 tcp:8000`.

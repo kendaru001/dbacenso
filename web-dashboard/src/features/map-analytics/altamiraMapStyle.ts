@@ -136,7 +136,9 @@ export function buildAltamiraBaseStyle(mode: BaseMapMode): StyleSpecification {
     };
   }
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "http://127.0.0.1:8000";
+  const apiBase = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/$/, "");
+  const fallbackOrigin = typeof window !== "undefined" ? window.location.origin : "http://127.0.0.1:8000";
+  const mapsOrigin = apiBase || fallbackOrigin;
   return {
     version: 8,
     name: "Altamira PMTiles Local",
@@ -144,7 +146,7 @@ export function buildAltamiraBaseStyle(mode: BaseMapMode): StyleSpecification {
     sources: {
       altamira_local: {
         type: "vector",
-        url: `pmtiles://${origin}/api/v1/maps/altamira_28003.pmtiles`,
+        url: `pmtiles://${mapsOrigin}/api/v1/maps/altamira_28003.pmtiles`,
         minzoom: 9,
         maxzoom: 15,
       },

@@ -13,6 +13,7 @@ COPY app ./app
 COPY migrations ./migrations
 COPY sql ./sql
 COPY scripts ./scripts
+COPY static ./static
 COPY entrypoint.sh /app/entrypoint.sh
 
 RUN mkdir -p /app/static/maps \
@@ -26,6 +27,6 @@ USER dbacenso
 EXPOSE 8000
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=25s --retries=5 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)" || exit 1
+    CMD python -c "import os, urllib.request; port = os.getenv('PORT', '8000'); urllib.request.urlopen(f'http://127.0.0.1:{port}/health/ready', timeout=3)" || exit 1
 
 ENTRYPOINT ["/app/entrypoint.sh"]

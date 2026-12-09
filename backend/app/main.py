@@ -89,6 +89,14 @@ def create_app() -> FastAPI:
         allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=[
+            "Content-Disposition",
+            "Content-Range",
+            "Accept-Ranges",
+            "Content-Length",
+            "ETag",
+            "Retry-After",
+        ],
     )
     application.add_middleware(GZipMiddleware, minimum_size=1024)
     application.add_middleware(
