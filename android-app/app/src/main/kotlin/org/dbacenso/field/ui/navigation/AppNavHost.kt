@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.dbacenso.field.di.AppContainer
+import org.dbacenso.field.domain.model.QrActivationPayload
 import org.dbacenso.field.ui.capture.QuickCaptureScreen
 import org.dbacenso.field.ui.capture.QuickCaptureViewModel
 import org.dbacenso.field.ui.map.FieldMapScreen
@@ -52,7 +53,8 @@ object Routes {
 @Composable
 fun AppNavHost(
     container: AppContainer,
-    deepLinkToken: String?,
+    deepLinkPayload: QrActivationPayload?,
+    onDeepLinkConsumed: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val startDestination = if (container.authRepository.isRegistered()) {
@@ -61,21 +63,37 @@ fun AppNavHost(
         Routes.REGISTRATION
     }
 
+    LaunchedEffect(deepLinkPayload) {
+        if (deepLinkPayload != null && navController.currentDestination?.route != Routes.REGISTRATION) {
+            navController.navigate(Routes.REGISTRATION) {
+                launchSingleTop = true
+            }
+        }
+    }
+
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.REGISTRATION) {
             val vm: RegistrationViewModel = viewModel(
-                factory = RegistrationViewModel.Factory(container.authRepository, deepLinkToken),
+                factory = RegistrationViewModel.Factory(container.authRepository, deepLinkPayload),
             )
-            LaunchedEffect(deepLinkToken) {
-                vm.applyDeepLinkToken(deepLinkToken)
+            LaunchedEffect(deepLinkPayload) {
+                if (deepLinkPayload != null) {
+                    vm.applyDeepLinkPayload(deepLinkPayload)
+                    onDeepLinkConsumed()
+                }
             }
             RegistrationScreen(
                 viewModel = vm,
                 onRegistered = {
                     container.syncScheduler.ensurePeriodicSync()
                     navController.navigate(Routes.PACKAGES) {
-                        popUpTo(Routes.REGISTRATION) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
                     }
+                },
+                onCancel = if (navController.previousBackStackEntry != null && container.authRepository.isRegistered()) {
+                    { navController.popBackStack() }
+                } else {
+                    null
                 },
             )
         }
@@ -92,6 +110,11 @@ fun AppNavHost(
                 viewModel = vm,
                 onOpenSession = { sessionId ->
                     navController.navigate(Routes.fieldMap(sessionId))
+                },
+                onOpenQrScanner = {
+                    navController.navigate(Routes.REGISTRATION) {
+                        launchSingleTop = true
+                    }
                 },
                 onDeviceRevoked = {
                     navController.navigate(Routes.REGISTRATION) {

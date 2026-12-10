@@ -19,13 +19,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
@@ -83,6 +84,7 @@ import kotlin.math.roundToInt
 fun PackagesScreen(
     viewModel: PackagesViewModel,
     onOpenSession: (String) -> Unit,
+    onOpenQrScanner: () -> Unit,
     onDeviceRevoked: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -220,6 +222,12 @@ fun PackagesScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = onOpenQrScanner) {
+                            Icon(
+                                imageVector = Icons.Default.QrCodeScanner,
+                                contentDescription = "Escanear QR / Cambiar token",
+                            )
+                        }
                         IconButton(onClick = themeController.toggle) {
                             Icon(
                                 imageVector = if (themeController.isNightOled) Icons.Default.LightMode else Icons.Default.DarkMode,
@@ -640,7 +648,7 @@ private fun EmptyState(message: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = Icons.Default.DirectionsWalk,
+            imageVector = Icons.AutoMirrored.Filled.DirectionsWalk,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

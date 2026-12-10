@@ -143,7 +143,9 @@ class OfflinePackageRepository(
     override suspend fun refreshPackages(): SyncSummary {
         return try {
             val knownIds = packageDao.getAllPackageIds()
-            val resp = apiClient.downloadPackages(knownIds)
+            // Evita HTTP 414 URI Too Long en proxies/CDNs cuando hay cientos de sectores
+            val queryKnownIds = if (knownIds.size <= 80) knownIds else emptyList()
+            val resp = apiClient.downloadPackages(queryKnownIds)
 
             val templates = resp.templates.map { tpl ->
                 val domainQuestions = tpl.questions.map { q ->
@@ -228,17 +230,26 @@ class OfflinePackageRepository(
                 )
             }
 
+            val activeReturnedIds = packages.map { it.id }.toSet()
+            val locallyMissingIds = knownIds.filter { it !in activeReturnedIds }
+            val allRevokedIds = (resp.revokedPackageIds + locallyMissingIds).distinct()
+
             packageDao.reconcileCatalog(
                 templates = templates,
                 bundles = bundles,
                 packages = packages,
-                revokedPackageIds = resp.revokedPackageIds,
+                revokedPackageIds = allRevokedIds,
             )
             SyncSummary.Success(accepted = packages.size, duplicate = 0, rejected = 0)
         } catch (e: ApiHttpException) {
             if (e.statusCode == 410) {
                 credentialsStore.clearCredentials()
                 SyncSummary.Error(e.code, e.message, deviceRevoked = true)
+            } else if (e.statusCode == 401) {
+                SyncSummary.Error(
+                    e.code,
+                    "Token no reconocido por el servidor (${credentialsStore.getBaseUrl()}). Toca el ícono QR arriba para activar uno nuevo sin perder tus registros.",
+                )
             } else {
                 SyncSummary.Error(e.code, e.message)
             }
@@ -471,6 +482,11 @@ class OfflineSurveyRepository(
             if (e.statusCode == 410) {
                 credentialsStore.clearCredentials()
                 SyncSummary.Error(e.code, e.message, deviceRevoked = true)
+            } else if (e.statusCode == 401) {
+                SyncSummary.Error(
+                    e.code,
+                    "Token no reconocido por el servidor (${credentialsStore.getBaseUrl()}). Toca el ícono QR arriba para activar uno nuevo sin perder tus registros.",
+                )
             } else {
                 SyncSummary.Error(e.code, e.message)
             }

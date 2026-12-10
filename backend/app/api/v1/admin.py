@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from urllib.parse import quote
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.admin_auth import (
@@ -253,9 +254,34 @@ async def cancel_token(
     return await revoke_invitation_token(db, token_code)
 
 
+def build_qr_deep_link(token_code: str, request: Request | None = None) -> str:
+    """Construye deep link para QR incluyendo &api=<public_origin> cuando se sirve en HTTPS público."""
+    base_link = f"censo://reg?token={token_code}"
+    if request is None:
+        return base_link
+
+    proto = (
+        request.headers.get("x-forwarded-proto")
+        or request.url.scheme
+        or ""
+    ).split(",")[0].strip().lower()
+    host = (
+        request.headers.get("x-forwarded-host")
+        or request.headers.get("host")
+        or request.url.netloc
+        or ""
+    ).split(",")[0].strip()
+
+    if proto == "https" and host and not host.startswith(("test", "127.0.0.1", "localhost")):
+        public_origin = f"https://{host}".rstrip("/")
+        return f"{base_link}&api={quote(public_origin, safe='')}"
+    return base_link
+
+
 @router.get("/tokens/{token_code}/qr")
 async def download_token_qr_png(
     token_code: str,
+    request: Request,
     _admin: AdminPrincipal = Depends(require_admin_role("viewer")),
 ) -> Response:
     clean = token_code.strip().upper()
@@ -265,7 +291,7 @@ async def download_token_qr_png(
             code="INVALID_TOKEN_FORMAT",
             message="El token debe tener 6 caracteres alfanuméricos.",
         )
-    png_bytes = build_qr_png_bytes(f"censo://reg?token={clean}")
+    png_bytes = build_qr_png_bytes(build_qr_deep_link(clean, request=request))
     return Response(
         content=png_bytes,
         media_type="image/png",

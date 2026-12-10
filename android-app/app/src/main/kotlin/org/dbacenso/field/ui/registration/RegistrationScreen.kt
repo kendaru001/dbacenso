@@ -1,6 +1,5 @@
 package org.dbacenso.field.ui.registration
 
-import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -49,6 +50,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,31 +59,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import org.dbacenso.field.ui.theme.BrandBurgundy
 import org.dbacenso.field.ui.theme.BrandGold
+import org.dbacenso.field.ui.theme.FieldEmerald
 import org.dbacenso.field.ui.theme.InstitutionalTopBarAccent
 import org.dbacenso.field.ui.theme.LocalFieldThemeController
 import org.dbacenso.field.ui.theme.institutionalTopBarColors
-
-private fun extractTokenFromQr(raw: String): String? {
-    val clean = raw.trim()
-    val parsed = runCatching { Uri.parse(clean) }.getOrNull()
-    val deepToken = if (parsed?.scheme == "censo" && parsed.host == "reg") {
-        parsed.getQueryParameter("token")
-    } else {
-        null
-    }
-    val candidate = (deepToken ?: clean).trim().uppercase()
-    return candidate.takeIf { it.matches(Regex("^[A-Z0-9]{6}$")) }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegistrationScreen(
     viewModel: RegistrationViewModel,
     onRegistered: () -> Unit,
+    onCancel: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val themeController = LocalFieldThemeController.current
+    val nameFocusRequester = remember { FocusRequester() }
     var qrError by remember { mutableStateOf<String?>(null) }
     var showManualSection by remember { mutableStateOf(false) }
 
@@ -90,8 +84,8 @@ fun RegistrationScreen(
         }
     }
 
-    LaunchedEffect(state.isTokenLockedFromDeepLink) {
-        if (state.isTokenLockedFromDeepLink) {
+    LaunchedEffect(state.qrDetectedNotice) {
+        if (state.qrDetectedNotice != null) {
             showManualSection = true
         }
     }
@@ -101,6 +95,16 @@ fun RegistrationScreen(
             Column {
                 TopAppBar(
                     colors = institutionalTopBarColors(),
+                    navigationIcon = {
+                        if (onCancel != null) {
+                            IconButton(onClick = onCancel) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Volver a sectores",
+                                )
+                            }
+                        }
+                    },
                     title = {
                         Text(
                             text = "Vinculación de Brigadista",
@@ -147,7 +151,7 @@ fun RegistrationScreen(
                         imageVector = Icons.Default.Pets,
                         contentDescription = null,
                         tint = BrandGold,
-                        modifier = Modifier.size(56.dp),
+                        modifier = Modifier.size(52.dp),
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -157,16 +161,30 @@ fun RegistrationScreen(
                         color = androidx.compose.ui.graphics.Color.White,
                     )
                     Text(
-                        text = "Escanea el QR oficial de brigadista para comenzar",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
+                        text = "Escribe tu nombre y escanea el QR de Railway/Vercel para activar automáticamente",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Botón protagonista QR-First de 72.dp
+            OutlinedTextField(
+                value = state.brigadistaName,
+                onValueChange = viewModel::onBrigadistaNameChanged,
+                label = { Text("Nombre del brigadista (para activar al escanear)") },
+                leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null) },
+                singleLine = true,
+                enabled = !state.isSubmitting,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(nameFocusRequester),
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Botón protagonista QR-First de 72.dp: si ya hay nombre, activa automáticamente al escanear
             Button(
                 onClick = {
                     qrError = null
@@ -174,41 +192,83 @@ fun RegistrationScreen(
                     scanner.startScan()
                         .addOnSuccessListener { barcode ->
                             val raw = barcode.rawValue.orEmpty()
-                            val extracted = extractTokenFromQr(raw)
-                            if (extracted != null) {
-                                viewModel.onTokenChanged(extracted)
-                                showManualSection = true
-                            } else {
-                                qrError = "El código QR no contiene un token válido de DBA Censo."
+                            when (viewModel.handleScannedQr(raw)) {
+                                is QrScanOutcome.AutoSubmitting -> {
+                                    showManualSection = true
+                                }
+                                is QrScanOutcome.NeedsName -> {
+                                    showManualSection = true
+                                    runCatching { nameFocusRequester.requestFocus() }
+                                }
+                                QrScanOutcome.Invalid -> {
+                                    qrError = "El código QR no contiene un token válido de DBA Censo."
+                                }
                             }
                         }
                         .addOnFailureListener { exc ->
                             qrError = exc.localizedMessage ?: "No fue posible abrir el escáner QR."
                         }
                 },
-                enabled = !state.isTokenLockedFromDeepLink && !state.isSubmitting,
+                enabled = !state.isSubmitting,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(72.dp),
             ) {
-                Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(28.dp))
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Escanear QR de Brigadista",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                )
+                if (state.isSubmitting) {
+                    CircularProgressIndicator(
+                        strokeWidth = 2.5.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Activando dispositivo...",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                } else {
+                    Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(28.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "Escanear QR de Brigadista",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
             }
 
-            if (qrError != null) {
+            if (state.qrDetectedNotice != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = FieldEmerald.copy(alpha = 0.14f)),
+                    border = BorderStroke(1.5.dp, FieldEmerald),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = FieldEmerald)
+                        Text(
+                            text = state.qrDetectedNotice.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+
+            if (qrError != null || state.errorMessage != null) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = qrError.orEmpty(),
+                        text = qrError ?: state.errorMessage.orEmpty(),
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(12.dp),
@@ -216,9 +276,9 @@ fun RegistrationScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Sección colapsable para token manual de 6 caracteres y nombre
+            // Sección colapsable para código manual de 6 caracteres y servidor
             TextButton(
                 onClick = { showManualSection = !showManualSection },
                 modifier = Modifier.fillMaxWidth(),
@@ -227,9 +287,9 @@ fun RegistrationScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = if (state.invitationToken.isNotBlank()) {
-                        "Token ${state.invitationToken} · Completar registro"
+                        "Token ${state.invitationToken} · Editar o activar"
                     } else {
-                        "Ingresar código manual de 6 caracteres"
+                        "Ingresar código manual y URL"
                     },
                     fontWeight = FontWeight.Bold,
                 )
@@ -257,16 +317,6 @@ fun RegistrationScreen(
                             onValueChange = viewModel::onTokenChanged,
                             label = { Text("Código de brigadista (6 caracteres)") },
                             leadingIcon = { Icon(Icons.Default.VpnKey, contentDescription = null) },
-                            enabled = !state.isTokenLockedFromDeepLink,
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-
-                        OutlinedTextField(
-                            value = state.brigadistaName,
-                            onValueChange = viewModel::onBrigadistaNameChanged,
-                            label = { Text("Nombre del brigadista") },
-                            leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -280,20 +330,6 @@ fun RegistrationScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        if (state.errorMessage != null) {
-                            Card(
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    text = state.errorMessage.orEmpty(),
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(12.dp),
-                                )
-                            }
-                        }
-
                         OutlinedButton(
                             onClick = viewModel::submit,
                             enabled = !state.isSubmitting,
@@ -304,7 +340,7 @@ fun RegistrationScreen(
                             if (state.isSubmitting) {
                                 CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
                             } else {
-                                Text("Registrar Dispositivo", style = MaterialTheme.typography.titleMedium)
+                                Text("Activar Dispositivo", style = MaterialTheme.typography.titleMedium)
                             }
                         }
                     }

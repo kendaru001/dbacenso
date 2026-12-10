@@ -46,6 +46,8 @@ require(releaseApiUrl.startsWith("https://")) {
 
 val appVersionCode = (providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 1).coerceAtLeast(1)
 val appVersionName = (providers.gradleProperty("versionName").orNull ?: "1.0.0").trim().ifEmpty { "1.0.0" }
+val appIdSuffix = (providers.gradleProperty("appIdSuffix").orNull ?: "").trim()
+val appLabel = (providers.gradleProperty("appLabel").orNull ?: "DBA Censo").trim().ifEmpty { "DBA Censo" }
 
 android {
     namespace = "org.dbacenso.field"
@@ -57,6 +59,7 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersionName
+        manifestPlaceholders["appLabel"] = appLabel
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -80,6 +83,9 @@ android {
             buildConfigField("String", "DEFAULT_API_URL", "\"http://127.0.0.1:8000\"")
         }
         release {
+            if (appIdSuffix.isNotEmpty()) {
+                applicationIdSuffix = appIdSuffix
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             buildConfigField("String", "DEFAULT_API_URL", "\"$releaseApiUrl\"")

@@ -193,6 +193,25 @@ async def test_tokens_qr_png_and_geojson_excel_and_pmtiles_exports() -> None:
         assert qr_resp.headers["content-type"] == "image/png"
         assert qr_resp.content[:8] == b"\x89PNG\r\n\x1a\n"
 
+        from starlette.requests import Request as StarletteRequest
+        from app.api.v1.admin import build_qr_deep_link
+
+        fake_https_req = StarletteRequest(
+            {
+                "type": "http",
+                "scheme": "http",
+                "method": "GET",
+                "path": f"/api/v1/admin/tokens/{tok['token_code']}/qr",
+                "headers": [
+                    (b"x-forwarded-proto", b"https"),
+                    (b"x-forwarded-host", b"dbacenso-api-production.up.railway.app"),
+                ],
+            }
+        )
+        qr_link = build_qr_deep_link(tok["token_code"], fake_https_req)
+        assert qr_link.startswith(f"censo://reg?token={tok['token_code']}&api=")
+        assert "dbacenso-api-production.up.railway.app" in qr_link
+
         geo_resp = await client.get("/api/v1/admin/exports/geojson", headers=headers)
         assert geo_resp.status_code == 200
         geojson = json.loads(geo_resp.content.decode("utf-8"))

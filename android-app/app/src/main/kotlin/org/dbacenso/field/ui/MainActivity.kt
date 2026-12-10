@@ -9,17 +9,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.dbacenso.field.DbaCensoApp
+import org.dbacenso.field.domain.model.QrActivationPayload
+import org.dbacenso.field.domain.model.QrTokenPayloadParser
 import org.dbacenso.field.ui.navigation.AppNavHost
 import org.dbacenso.field.ui.theme.FieldHighContrastTheme
 import org.dbacenso.field.ui.theme.FieldThemeController
 import org.dbacenso.field.ui.theme.LocalFieldThemeController
 
 class MainActivity : ComponentActivity() {
-    private var deepLinkToken by mutableStateOf<String?>(null)
+    private var deepLinkPayload by mutableStateOf<QrActivationPayload?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        deepLinkToken = extractTokenFromIntent(intent)
+        deepLinkPayload = extractPayloadFromIntent(intent)
 
         val container = (application as DbaCensoApp).container
         if (container.authRepository.isRegistered()) {
@@ -41,7 +43,8 @@ class MainActivity : ComponentActivity() {
                 FieldHighContrastTheme(isNightOled = isNightOled) {
                     AppNavHost(
                         container = container,
-                        deepLinkToken = deepLinkToken,
+                        deepLinkPayload = deepLinkPayload,
+                        onDeepLinkConsumed = { deepLinkPayload = null },
                     )
                 }
             }
@@ -51,20 +54,13 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        extractTokenFromIntent(intent)?.let { token ->
-            deepLinkToken = token
+        extractPayloadFromIntent(intent)?.let { payload ->
+            deepLinkPayload = payload
         }
     }
 
-    private fun extractTokenFromIntent(intent: Intent?): String? {
+    private fun extractPayloadFromIntent(intent: Intent?): QrActivationPayload? {
         val data = intent?.data ?: return null
-        if (!"censo".equals(data.scheme, ignoreCase = true) || !"reg".equals(data.host, ignoreCase = true)) {
-            return null
-        }
-        val queryToken = data.getQueryParameter("token")
-        if (!queryToken.isNullOrBlank()) {
-            return queryToken.trim()
-        }
-        return data.path?.trim('/')?.takeIf { it.isNotBlank() }
+        return QrTokenPayloadParser.parse(data.toString())
     }
 }
