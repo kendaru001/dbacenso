@@ -190,7 +190,8 @@ object OfflineMapStyleBuilder {
               "type": "vector",
               "url": "$uri",
               "minzoom": $minZoom,
-              "maxzoom": $maxZoom
+              "maxzoom": $maxZoom,
+              "attribution": "© OpenStreetMap contributors"
             }
           },
           "layers": [
@@ -341,7 +342,8 @@ object OfflineMapStyleBuilder {
                   "tiles": ["$tileUrl"],
                   "tileSize": 256,
                   "minzoom": $minZoom,
-                  "maxzoom": $maxZoom
+                  "maxzoom": $maxZoom,
+                  "attribution": "© OpenStreetMap contributors"
                 }
               },
               "layers": [
@@ -368,7 +370,8 @@ object OfflineMapStyleBuilder {
                   "type": "vector",
                   "tiles": ["$tileUrl"],
                   "minzoom": $minZoom,
-                  "maxzoom": $maxZoom
+                  "maxzoom": $maxZoom,
+                  "attribution": "© OpenStreetMap contributors"
                 }
               },
               "layers": [
@@ -398,7 +401,8 @@ object OfflineMapStyleBuilder {
           "sources": {
             "openfreemap": {
               "type": "vector",
-              "url": "https://tiles.openfreemap.org/planet"
+              "url": "https://tiles.openfreemap.org/planet",
+              "attribution": "© OpenStreetMap contributors"
             }
           },
           "layers": [

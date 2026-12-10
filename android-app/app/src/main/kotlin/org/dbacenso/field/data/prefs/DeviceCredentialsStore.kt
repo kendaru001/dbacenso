@@ -2,14 +2,17 @@ package org.dbacenso.field.data.prefs
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import org.dbacenso.field.BuildConfig
+import org.dbacenso.field.domain.model.ServerUrlValidator
 
 class DeviceCredentialsStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -29,12 +32,20 @@ class DeviceCredentialsStore(context: Context) {
             .putString(KEY_BRIGADISTA_NAME, brigadistaName)
             .putString(KEY_CAMPAIGN_NAME, campaignName)
             .putString(KEY_GROUP_NAME, groupName)
-            .apply()
+            .commit()
     }
 
     fun getDeviceToken(): String? {
         val raw = prefs.getString(KEY_ENCRYPTED_TOKEN, null) ?: return null
-        return runCatching { decrypt(raw) }.getOrNull()
+        return try {
+            decrypt(raw)
+        } catch (_: GeneralSecurityException) {
+            prefs.edit().remove(KEY_ENCRYPTED_TOKEN).commit()
+            null
+        } catch (_: IllegalArgumentException) {
+            prefs.edit().remove(KEY_ENCRYPTED_TOKEN).commit()
+            null
+        }
     }
 
     fun getDeviceId(): String? = prefs.getString(KEY_DEVICE_ID, null)
@@ -54,8 +65,8 @@ class DeviceCredentialsStore(context: Context) {
 
     fun setBaseUrl(url: String) {
         val cleaned = url.trim().trimEnd('/')
-        if (cleaned.isNotBlank()) {
-            prefs.edit().putString(KEY_BASE_URL, cleaned).apply()
+        if (cleaned.isNotBlank() && ServerUrlValidator.validate(cleaned, BuildConfig.DEBUG) == null) {
+            prefs.edit().putString(KEY_BASE_URL, cleaned).commit()
         }
     }
 
@@ -66,13 +77,17 @@ class DeviceCredentialsStore(context: Context) {
             .remove(KEY_BRIGADISTA_NAME)
             .remove(KEY_CAMPAIGN_NAME)
             .remove(KEY_GROUP_NAME)
-            .apply()
+            .commit()
     }
 
-    private fun getOrCreateKey(): SecretKey {
+    private fun getOrCreateKey(forceRecreate: Boolean = false): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
-        if (existing != null) return existing
+        if (forceRecreate) {
+            runCatching { ks.deleteEntry(KEY_ALIAS) }
+        } else {
+            val existing = runCatching { ks.getKey(KEY_ALIAS, null) as? SecretKey }.getOrNull()
+            if (existing != null) return existing
+        }
 
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         val spec = KeyGenParameterSpec.Builder(
@@ -88,8 +103,19 @@ class DeviceCredentialsStore(context: Context) {
     }
 
     private fun encrypt(plainText: String): String {
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        val cipher = try {
+            Cipher.getInstance(TRANSFORMATION).apply {
+                init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+            }
+        } catch (_: KeyPermanentlyInvalidatedException) {
+            Cipher.getInstance(TRANSFORMATION).apply {
+                init(Cipher.ENCRYPT_MODE, getOrCreateKey(forceRecreate = true))
+            }
+        } catch (_: GeneralSecurityException) {
+            Cipher.getInstance(TRANSFORMATION).apply {
+                init(Cipher.ENCRYPT_MODE, getOrCreateKey(forceRecreate = true))
+            }
+        }
         val iv = cipher.iv
         val encrypted = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
         val combined = ByteArray(1 + iv.size + encrypted.size)
@@ -101,7 +127,9 @@ class DeviceCredentialsStore(context: Context) {
 
     private fun decrypt(encoded: String): String {
         val combined = Base64.decode(encoded, Base64.NO_WRAP)
+        require(combined.size > 13) { "Ciphertext corrupto" }
         val ivLen = combined[0].toInt() and 0xFF
+        require(ivLen in 12..16 && combined.size > 1 + ivLen + 16) { "Longitud de IV AES-GCM inválida" }
         val iv = combined.copyOfRange(1, 1 + ivLen)
         val cipherText = combined.copyOfRange(1 + ivLen, combined.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)

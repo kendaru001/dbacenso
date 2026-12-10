@@ -435,7 +435,9 @@ export function MapAnalyticsView({
       minZoom: 9.5,
       maxZoom: 19,
       maxBounds: ALTAMIRA_MAX_BOUNDS,
+      attributionControl: false,
     });
+    map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
     map.addControl(new maplibregl.NavigationControl(), "top-right");
 
     const onStyleLoad = () => {

@@ -40,3 +40,11 @@ web-dashboard/.vite/
 # Mapas temporales / raster pesados (altamira_28003.pmtiles de 3.16 MB sí se versiona para despliegue offline)
 backend/static/maps/*.mbtiles
 *.pmtiles.tmp
+
+# Artefactos de investigación / descompilación externos (aislamiento clean-room)
+*_jadx/
+*_unpacked/
+*_dumpsys.txt
+*.dex
+*.smali
+*.class

@@ -153,6 +153,20 @@
   height: 100%;
 }
 
+.campo-map-canvas .maplibregl-ctrl-bottom-left {
+  bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+  left: 10px;
+  z-index: 18;
+  max-width: calc(100% - 76px);
+}
+
+.campo-map-canvas .maplibregl-ctrl-attrib {
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(4px);
+  border-radius: 8px;
+}
+
 .campo-hud-top {
   position: absolute;
   top: calc(8px + env(safe-area-inset-top, 0px));

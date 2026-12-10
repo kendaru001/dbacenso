@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="dbacenso_secure_prefs.xml" />
+    <exclude domain="database" path="dbacenso_field.db" />
+    <exclude domain="file" path="offline_maps" />
+</full-backup-content>
+

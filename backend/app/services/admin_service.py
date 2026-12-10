@@ -143,13 +143,19 @@ def compute_geometry_area_km2(geom_value: WKBElement | dict[str, Any]) -> float:
 
 
 def validate_geom_inside_service_area(geom_dict: dict[str, Any], settings: Settings) -> None:
-    """Valida que el polígono o ruta se ubique dentro del municipio de Altamira."""
+    """Valida topología no degenerada y que el polígono/ruta esté dentro de Altamira."""
     shp = shapely_shape(geom_dict)
     if shp.is_empty or not shp.is_valid:
         raise ApiException(
             status_code=422,
             code="INVALID_SECTOR_GEOMETRY",
             message="La geometría del sector no es válida topológicamente.",
+        )
+    if shp.geom_type in ("Polygon", "MultiPolygon") and shp.area <= 0.0:
+        raise ApiException(
+            status_code=422,
+            code="INVALID_SECTOR_GEOMETRY",
+            message="El polígono del sector debe tener un área positiva no degenerada.",
         )
 
     minx, miny, maxx, maxy = shp.bounds

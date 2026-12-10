@@ -277,7 +277,9 @@ export function CampoCockpitView({
       minZoom: 9.5,
       maxZoom: 19,
       maxBounds: ALTAMIRA_MAX_BOUNDS,
+      attributionControl: false,
     });
+    map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-left");
     mapRef.current = map;
 
     map.on("style.load", () => {

@@ -459,6 +459,21 @@ fun FieldMapScreen(
                     map.setLatLngBoundsForCameraTarget(altamiraBounds)
                     map.setMinZoomPreference(AltamiraBounds.MIN_ZOOM)
                     map.setMaxZoomPreference(AltamiraBounds.MAX_ZOOM)
+                    val density = context.resources.displayMetrics.density
+                    map.uiSettings.isAttributionEnabled = true
+                    map.uiSettings.isLogoEnabled = true
+                    map.uiSettings.setAttributionMargins(
+                        (10 * density).toInt(),
+                        0,
+                        0,
+                        (112 * density).toInt(),
+                    )
+                    map.uiSettings.setLogoMargins(
+                        (44 * density).toInt(),
+                        0,
+                        0,
+                        (112 * density).toInt(),
+                    )
                     map.moveCamera(
                         CameraUpdateFactory.newLatLngZoom(
                             LatLng(AltamiraBounds.CENTER_LAT, AltamiraBounds.CENTER_LON),
@@ -707,76 +722,88 @@ fun FieldMapScreen(
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth(),
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Button(
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    if (pkg.sector.requireManualPin) {
-                                        enterManualPinMode()
-                                    } else {
-                                        val center = state.sectorCenter
-                                        val lat = state.liveStatus.lastLat ?: center?.lat ?: AltamiraBounds.CENTER_LAT
-                                        val lon = state.liveStatus.lastLon ?: center?.lon ?: AltamiraBounds.CENTER_LON
-                                        launchCaptureAt(
-                                            lat = lat,
-                                            lon = lon,
-                                            observerLat = state.liveStatus.lastLat,
-                                            observerLon = state.liveStatus.lastLon,
-                                            accuracy = state.liveStatus.accuracyMeters,
-                                        )
-                                    }
-                                },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                                shape = RoundedCornerShape(14.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp),
-                                modifier = Modifier
-                                    .weight(1.55f)
-                                    .height(64.dp),
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Icon(Icons.Default.AddLocationAlt, contentDescription = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "Registrar Avistamiento",
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                            }
+                                Button(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        if (pkg.sector.requireManualPin) {
+                                            enterManualPinMode()
+                                        } else {
+                                            val center = state.sectorCenter
+                                            val lat = state.liveStatus.lastLat ?: center?.lat ?: AltamiraBounds.CENTER_LAT
+                                            val lon = state.liveStatus.lastLon ?: center?.lon ?: AltamiraBounds.CENTER_LON
+                                            launchCaptureAt(
+                                                lat = lat,
+                                                lon = lon,
+                                                observerLat = state.liveStatus.lastLat,
+                                                observerLon = state.liveStatus.lastLon,
+                                                accuracy = state.liveStatus.accuracyMeters,
+                                            )
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    ),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp),
+                                    modifier = Modifier
+                                        .weight(1.55f)
+                                        .height(64.dp),
+                                ) {
+                                    Icon(Icons.Default.AddLocationAlt, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Registrar Avistamiento",
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                    )
+                                }
 
-                            FilledTonalButton(
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    enterManualPinMode()
-                                },
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                ),
-                                shape = RoundedCornerShape(14.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(64.dp),
-                            ) {
-                                Icon(Icons.Default.PinDrop, contentDescription = null)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "Pin a distancia",
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                )
+                                FilledTonalButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        enterManualPinMode()
+                                    },
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    ),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(64.dp),
+                                ) {
+                                    Icon(Icons.Default.PinDrop, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "Pin a distancia",
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
                             }
+                            Text(
+                                text = "Cartografía base © OpenStreetMap contributors · MapLibre",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }

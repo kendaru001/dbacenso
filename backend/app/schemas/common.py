@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from typing import Annotated, Literal, Union
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -12,6 +13,10 @@ def _validate_lon_lat(coord: list[float]) -> list[float]:
     if len(coord) not in (2, 3):
         raise ValueError("Coordinate must have [lon, lat] or [lon, lat, alt].")
     lon, lat = coord[0], coord[1]
+    if not (math.isfinite(lon) and math.isfinite(lat)):
+        raise ValueError("Coordinates must be finite numbers.")
+    if len(coord) == 3 and not math.isfinite(coord[2]):
+        raise ValueError("Altitude coordinate must be finite.")
     if not (-180.0 <= lon <= 180.0):
         raise ValueError(f"Longitude out of range [-180, 180]: {lon}")
     if not (-90.0 <= lat <= 90.0):

@@ -180,7 +180,15 @@ export const gisApi = {
   },
 
   logout(): void {
+    const token = getStoredAdminToken();
     clearStoredAdminToken();
+    if (token) {
+      void fetch(`${API_BASE}/api/v1/admin/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        keepalive: true,
+      }).catch(() => undefined);
+    }
   },
 
   getMe(): Promise<AdminUser> {

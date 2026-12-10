@@ -42,10 +42,17 @@ services:
       AUTO_BOOTSTRAP: ${AUTO_BOOTSTRAP:-true}
       API_WORKERS: ${API_WORKERS:-2}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,172.16.0.0/12,10.0.0.0/8}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ./backend/static/maps:/app/static/maps:ro
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "${API_BIND_IP:-127.0.0.1}:${API_PORT:-8000}:8000"
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)\""]
       interval: 10s
@@ -59,11 +66,20 @@ services:
       dockerfile: Dockerfile
     container_name: dbacenso-web
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       api:
         condition: service_healthy
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_BIND_IP:-127.0.0.1}:${WEB_PORT:-8080}:8080"
 
 volumes:
   dbacenso_pgdata:

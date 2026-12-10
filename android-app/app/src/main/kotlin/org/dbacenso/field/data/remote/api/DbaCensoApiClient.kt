@@ -9,7 +9,9 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.dbacenso.field.BuildConfig
 import org.dbacenso.field.data.prefs.DeviceCredentialsStore
+import org.dbacenso.field.domain.model.ServerUrlValidator
 import org.dbacenso.field.data.remote.dto.ApiErrorDto
 import org.dbacenso.field.data.remote.dto.BulkSurveySyncRequestDto
 import org.dbacenso.field.data.remote.dto.BulkSurveySyncResponseDto
@@ -73,6 +75,10 @@ class DbaCensoApiClient(
         expectedSha256: String,
         targetFile: File,
     ): File = withContext(Dispatchers.IO) {
+        val urlErr = ServerUrlValidator.validate(fileUrl, BuildConfig.DEBUG)
+        if (urlErr != null) {
+            throw ApiHttpException(400, "INSECURE_MAP_URL", urlErr)
+        }
         if (targetFile.exists() && sha256Hex(targetFile).equals(expectedSha256, ignoreCase = true)) {
             return@withContext targetFile
         }

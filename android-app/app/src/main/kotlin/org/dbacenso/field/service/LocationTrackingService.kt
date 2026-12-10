@@ -319,8 +319,23 @@ class LocationTrackingService : Service() {
         }
     }
 
+    private fun isMockLocationFix(location: Location): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            location.isMock
+        } else {
+            @Suppress("DEPRECATION")
+            location.isFromMockProvider
+        }
+
     private fun persistLocationFix(location: Location) {
         val sessionId = activeSessionId ?: return
+        if (isMockLocationFix(location)) {
+            _liveStatus.value = _liveStatus.value.copy(
+                mockLocationDetected = true,
+                errorMessage = "Ubicación simulada detectada (Mock GPS bloqueado).",
+            )
+            return
+        }
         val timestampMs = location.time.takeIf { it > 0L } ?: System.currentTimeMillis()
         val accuracy = if (location.hasAccuracy()) location.accuracy else 0f
         val validator = routeValidator
@@ -427,6 +442,8 @@ class LocationTrackingService : Service() {
                 pointCount = currentPointCount,
                 distanceMeters = totalDistance,
                 observationCount = obsCount,
+                mockLocationDetected = false,
+                errorMessage = null,
             )
             return
         }
@@ -458,6 +475,8 @@ class LocationTrackingService : Service() {
                 pointCount = seq + 1,
                 distanceMeters = totalDistance,
                 observationCount = obsCount,
+                mockLocationDetected = false,
+                errorMessage = null,
             )
             updateNotification()
         }

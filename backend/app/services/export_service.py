@@ -110,10 +110,11 @@ def _auto_fit_columns(ws: openpyxl.worksheet.worksheet.Worksheet) -> None:
 
 
 def _sanitize_excel_cell(value: Any) -> Any:
-    """Neutraliza CSV/Excel Formula Injection prefijando comilla simple."""
+    """Neutraliza CSV/Excel Formula Injection prefijando comilla simple ante operadores o control chars."""
     if isinstance(value, str) and value:
-        stripped = value.lstrip(" \t")
-        if stripped.startswith(("=", "+", "-", "@")) or value[0] in ("\t", "\r"):
+        first_ord = ord(value[0])
+        stripped = value.lstrip(" \t\r\n\x0b\x0c\xa0")
+        if first_ord < 0x20 or stripped.startswith(("=", "+", "-", "@", "|", "%")):
             return f"'{value}"
     return value
 

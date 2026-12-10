@@ -127,6 +127,36 @@ async def _process_single_session(
 
     observations_inserted = 0
     if session_in.observations:
+        incoming_obs_ids = [obs.obs_id for obs in session_in.observations]
+        if isinstance(db, AsyncSession):
+            conflict_stmt = (
+                select(Observation.obs_id)
+                .join(SurveySession, Observation.session_id == SurveySession.session_id)
+                .where(
+                    Observation.obs_id.in_(incoming_obs_ids),
+                    SurveySession.device_id != device.id,
+                )
+            )
+            if (await db.execute(conflict_stmt)).first() is not None:
+                return SessionSyncItemResult(
+                    session_id=session_in.session_id,
+                    status="rejected",
+                    error_code="OBSERVATION_OWNERSHIP_CONFLICT",
+                    error_message="Observation ID already belongs to a different device.",
+                )
+        elif isinstance(getattr(db, "observations", None), dict) and isinstance(getattr(db, "sessions", None), dict):
+            for oid in incoming_obs_ids:
+                existing_obs = db.observations.get(oid)
+                if existing_obs is not None:
+                    owner_sess = db.sessions.get(existing_obs.get("session_id"))
+                    if owner_sess is not None and owner_sess.device_id != device.id:
+                        return SessionSyncItemResult(
+                            session_id=session_in.session_id,
+                            status="rejected",
+                            error_code="OBSERVATION_OWNERSHIP_CONFLICT",
+                            error_message="Observation ID already belongs to a different device.",
+                        )
+
         obs_rows = [
             {
                 "obs_id": obs.obs_id,
@@ -173,6 +203,20 @@ async def sync_survey_batch(
     device: Device,
     payload: BulkSurveySyncRequest,
 ) -> BulkSurveySyncResponse:
+    if payload.device_id is not None and payload.device_id != device.id:
+        raise ApiException(
+            status_code=403,
+            code="DEVICE_IMPERSONATION_FORBIDDEN",
+            message="El device_id del lote no coincide con el dispositivo autenticado.",
+        )
+    for session_in in payload.sessions:
+        if session_in.device_id is not None and session_in.device_id != device.id:
+            raise ApiException(
+                status_code=403,
+                code="DEVICE_IMPERSONATION_FORBIDDEN",
+                message="No puedes suplantar el device_id de otro dispositivo en la sincronización.",
+            )
+
     now = datetime.now(timezone.utc)
     results: list[SessionSyncItemResult] = []
 

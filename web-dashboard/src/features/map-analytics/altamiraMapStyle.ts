@@ -39,6 +39,7 @@ export function buildAltamiraBaseStyle(mode: BaseMapMode): StyleSpecification {
         openfreemap: {
           type: "vector",
           url: "https://tiles.openfreemap.org/planet",
+          attribution: "© OpenStreetMap contributors",
         },
       },
       layers: [
@@ -154,6 +155,7 @@ export function buildAltamiraBaseStyle(mode: BaseMapMode): StyleSpecification {
         url: `pmtiles://${mapsOrigin}/api/v1/maps/altamira_28003.pmtiles`,
         minzoom: 9,
         maxzoom: 15,
+        attribution: "© OpenStreetMap contributors",
       },
     },
     layers: [

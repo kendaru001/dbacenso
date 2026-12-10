@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import secrets
+import threading
 import time
 from dataclasses import dataclass
 from typing import Literal
@@ -23,7 +24,64 @@ ROLE_RANK: dict[AdminRole, int] = {
 }
 
 _PBKDF2_ITERATIONS = 310_000
+_JWT_ISSUER = "dbacenso-api"
+_JWT_AUDIENCE = "dbacenso-admin"
+_CLOCK_SKEW_SECONDS = 30
 _admin_bearer = HTTPBearer(auto_error=False)
+
+
+class AdminTokenRevocationStore:
+    """Registro en memoria thread-safe para revocación inmediata de JWT (jti) y corte de época."""
+
+    def __init__(self, max_entries: int = 10_000) -> None:
+        self._max_entries = max_entries
+        self._lock = threading.Lock()
+        self._revoked_jtis: dict[str, int] = {}
+        self._epoch: int = 1
+
+    def current_epoch(self) -> int:
+        with self._lock:
+            return self._epoch
+
+    def revoke_jti(self, jti: str, exp: int) -> None:
+        now = int(time.time())
+        with self._lock:
+            self._prune_expired_locked(now)
+            if len(self._revoked_jtis) >= self._max_entries:
+                oldest_key = next(iter(self._revoked_jtis), None)
+                if oldest_key is not None:
+                    self._revoked_jtis.pop(oldest_key, None)
+            self._revoked_jtis[jti] = max(exp, now + 60)
+
+    def revoke_all(self) -> int:
+        with self._lock:
+            self._epoch += 1
+            self._revoked_jtis.clear()
+            return self._epoch
+
+    def is_revoked(self, jti: str | None, ver: int | None) -> bool:
+        now = int(time.time())
+        with self._lock:
+            self._prune_expired_locked(now)
+            if not isinstance(ver, int) or isinstance(ver, bool) or ver != self._epoch:
+                return True
+            if not jti:
+                return True
+            exp = self._revoked_jtis.get(jti)
+            return exp is not None and exp >= now
+
+    def reset(self) -> None:
+        with self._lock:
+            self._revoked_jtis.clear()
+            self._epoch = 1
+
+    def _prune_expired_locked(self, now: int) -> None:
+        expired = [k for k, exp in self._revoked_jtis.items() if exp < now]
+        for k in expired:
+            self._revoked_jtis.pop(k, None)
+
+
+admin_token_revocations = AdminTokenRevocationStore()
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +89,8 @@ class AdminPrincipal:
     subject: str
     role: AdminRole
     auth_method: Literal["jwt", "api_key", "dev_bypass"]
+    jti: str | None = None
+    exp: int | None = None
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -83,7 +143,7 @@ def create_admin_jwt(
     secret_key: str,
     ttl_seconds: int = 28_800,
 ) -> str:
-    """Emite un JWT compacto HS256 con expiración explícita."""
+    """Emite un JWT compacto HS256 con jti, nbf, aud, iss y época revocable."""
     if len(secret_key) < 32:
         raise RuntimeError("ADMIN_JWT_SECRET debe tener al menos 32 caracteres.")
     now = int(time.time())
@@ -92,8 +152,12 @@ def create_admin_jwt(
         "sub": subject,
         "role": role,
         "iat": now,
+        "nbf": now - 5,
         "exp": now + ttl_seconds,
-        "iss": "dbacenso-api",
+        "iss": _JWT_ISSUER,
+        "aud": _JWT_AUDIENCE,
+        "jti": secrets.token_hex(16),
+        "ver": admin_token_revocations.current_epoch(),
     }
     signing_input = (
         f"{_b64url_encode(json.dumps(header, separators=(',', ':')).encode('utf-8'))}."
@@ -108,7 +172,7 @@ def create_admin_jwt(
 
 
 def decode_admin_jwt(token: str, secret_key: str) -> AdminPrincipal:
-    """Valida firma HS256, expiración y rol en tiempo constante."""
+    """Valida firma HS256, iss, aud, nbf, expiración, revocación y rol en tiempo constante."""
     parts = token.split(".")
     if len(parts) != 3:
         raise ApiException(status_code=401, code="INVALID_ADMIN_TOKEN", message="Token JWT mal formado.")
@@ -127,19 +191,35 @@ def decode_admin_jwt(token: str, secret_key: str) -> AdminPrincipal:
     except Exception as exc:
         raise ApiException(status_code=401, code="INVALID_ADMIN_TOKEN", message="Token JWT ilegible.") from exc
 
+    if not isinstance(header, dict) or not isinstance(payload, dict):
+        raise ApiException(status_code=401, code="INVALID_ADMIN_TOKEN", message="Token JWT inválido.")
+
     if header.get("alg") != "HS256" or not hmac.compare_digest(expected_sig, provided_sig):
         raise ApiException(status_code=401, code="INVALID_ADMIN_TOKEN", message="Firma de token inválida.")
 
+    now = int(time.time())
+    if payload.get("iss") != _JWT_ISSUER or payload.get("aud") != _JWT_AUDIENCE:
+        raise ApiException(status_code=401, code="INVALID_ADMIN_CLAIMS", message="Emisor o audiencia JWT inválidos.")
+
     exp = payload.get("exp")
-    if not isinstance(exp, int) or exp < int(time.time()):
+    if not isinstance(exp, int) or isinstance(exp, bool) or exp <= now:
         raise ApiException(status_code=401, code="ADMIN_TOKEN_EXPIRED", message="La sesión administrativa expiró.")
+
+    nbf = payload.get("nbf")
+    if not isinstance(nbf, int) or isinstance(nbf, bool) or nbf > now + _CLOCK_SKEW_SECONDS:
+        raise ApiException(status_code=401, code="INVALID_ADMIN_CLAIMS", message="Token aún no válido (nbf).")
+
+    jti = payload.get("jti")
+    ver = payload.get("ver")
+    if not isinstance(jti, str) or admin_token_revocations.is_revoked(jti, ver):
+        raise ApiException(status_code=401, code="ADMIN_TOKEN_REVOKED", message="La sesión administrativa fue revocada.")
 
     role = payload.get("role")
     subject = payload.get("sub")
     if role not in ROLE_RANK or not isinstance(subject, str) or not subject:
         raise ApiException(status_code=401, code="INVALID_ADMIN_CLAIMS", message="Claims administrativos inválidos.")
 
-    return AdminPrincipal(subject=subject, role=role, auth_method="jwt")
+    return AdminPrincipal(subject=subject, role=role, auth_method="jwt", jti=jti, exp=exp)
 
 
 def authenticate_admin_login(

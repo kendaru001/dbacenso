@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import Any
 from urllib.parse import quote
 from uuid import UUID
 
@@ -10,13 +11,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.admin_auth import (
     AdminPrincipal,
+    admin_token_revocations,
     authenticate_admin_login,
     create_admin_jwt,
     require_admin_role,
 )
 from app.core.config import Settings, get_settings
 from app.core.exceptions import ApiException
-from app.core.rate_limit import admin_login_limiter, rate_limit_dependency
+from app.core.rate_limit import admin_account_lockout, admin_login_limiter, rate_limit_dependency
 from app.db.session import get_db
 from app.schemas.admin import (
     ActiveTemplateOut,
@@ -70,7 +72,16 @@ async def login_admin(
     _rate_limit: None = Depends(rate_limit_dependency("admin_login", admin_login_limiter)),
     settings: Settings = Depends(get_settings),
 ) -> AdminLoginResponse:
-    principal = authenticate_admin_login(payload.username, payload.password, settings)
+    account_key = f"admin_user:{payload.username.strip().lower()}"
+    admin_account_lockout.ensure_not_locked(account_key)
+    try:
+        principal = authenticate_admin_login(payload.username, payload.password, settings)
+    except ApiException as exc:
+        if exc.status_code == 401:
+            admin_account_lockout.record_failure(account_key)
+        raise
+
+    admin_account_lockout.record_success(account_key)
     token = create_admin_jwt(
         subject=principal.subject,
         role=principal.role,
@@ -83,6 +94,26 @@ async def login_admin(
         username=principal.subject,
         role=principal.role,
     )
+
+
+@router.post("/auth/logout")
+async def logout_admin(
+    principal: AdminPrincipal = Depends(require_admin_role("viewer")),
+) -> dict[str, Any]:
+    if principal.jti:
+        admin_token_revocations.revoke_jti(
+            principal.jti,
+            principal.exp or int(datetime.now(timezone.utc).timestamp()) + 3600,
+        )
+    return {"revoked": True, "username": principal.subject}
+
+
+@router.post("/auth/revoke-all")
+async def revoke_all_admin_sessions(
+    _principal: AdminPrincipal = Depends(require_admin_role("coordinator")),
+) -> dict[str, Any]:
+    new_epoch = admin_token_revocations.revoke_all()
+    return {"revoked_all": True, "session_epoch": new_epoch}
 
 
 @router.get("/auth/me", response_model=AdminMeResponse)

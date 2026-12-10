@@ -196,5 +196,6 @@ data class LiveTrackingStatus(
     val pointCount: Int = 0,
     val distanceMeters: Double = 0.0,
     val observationCount: Int = 0,
+    val mockLocationDetected: Boolean = false,
     val errorMessage: String? = null,
 )

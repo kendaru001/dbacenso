@@ -98,6 +98,17 @@ def create_app() -> FastAPI:
             "Retry-After",
         ],
     )
+    @application.middleware("http")
+    async def security_headers_middleware(request: Request, call_next: Any):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("Permissions-Policy", "geolocation=(), camera=(), microphone=()")
+        if request.url.path.startswith(("/api/v1/auth", "/api/v1/admin")):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
     application.add_middleware(GZipMiddleware, minimum_size=1024)
     application.add_middleware(
         GZipRequestMiddleware,
@@ -114,6 +125,8 @@ def create_app() -> FastAPI:
         headers: dict[str, str] | None = None
         if exc.status_code == 429 and isinstance(exc.details, dict) and "retry_after_seconds" in exc.details:
             headers = {"Retry-After": str(exc.details["retry_after_seconds"])}
+        elif exc.status_code == 416 and isinstance(exc.details, dict) and "content_range" in exc.details:
+            headers = {"Content-Range": str(exc.details["content_range"])}
         return JSONResponse(status_code=exc.status_code, content=body, headers=headers)
 
     @application.exception_handler(RequestValidationError)

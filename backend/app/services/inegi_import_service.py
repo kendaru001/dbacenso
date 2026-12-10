@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
@@ -24,12 +25,14 @@ from app.schemas.admin import (
     SectorBulkGeoJsonImportRequest,
     SectorBulkImportResponse,
 )
+from app.schemas.common import MAX_GEOMETRY_VERTICES, MAX_MULTIPOLYGON_PARTS, MAX_POLYGON_RINGS
 from app.services.admin_service import _get_active_context, validate_geom_inside_service_area
 
 INEGI_BASE_URL = "https://gaia.inegi.org.mx/wscatgeo/v2"
 ALTAMIRA_ENT = "28"
 ALTAMIRA_MUN = "003"
 MAX_GEOJSON_FEATURES = 500
+MAX_TOTAL_GEOJSON_VERTICES = 250_000
 
 
 def _sanitize_code(raw: str, fallback: str) -> str:
@@ -57,6 +60,63 @@ def _to_json_coords(obj: Any) -> Any:
     return obj
 
 
+def _validate_and_count_raw_coords(gtype: str, coords: Any) -> int:
+    """Valida complejidad y rango de coordenadas antes de construir objetos GEOS/Shapely (anti Geo-DoS)."""
+    def _check_pt(pt: Any) -> None:
+        if not isinstance(pt, (list, tuple)) or len(pt) not in (2, 3):
+            raise ValueError("Coordenada inválida: se requiere [lon, lat].")
+        lon, lat = pt[0], pt[1]
+        if not isinstance(lon, (int, float)) or isinstance(lon, bool) or not isinstance(lat, (int, float)) or isinstance(lat, bool):
+            raise ValueError("Las coordenadas deben ser números finitos.")
+        if not (math.isfinite(lon) and math.isfinite(lat)):
+            raise ValueError("Las coordenadas no pueden ser NaN ni Infinito.")
+        if not (-180.0 <= lon <= 180.0) or not (-90.0 <= lat <= 90.0):
+            raise ValueError(f"Coordenada fuera de rango geográfico válido: [{lon}, {lat}].")
+
+    def _check_ring(ring: Any, running_total: int) -> int:
+        if not isinstance(ring, (list, tuple)) or len(ring) < 4:
+            raise ValueError("Anillo de polígono inválido (< 4 vértices).")
+        running_total += len(ring)
+        if running_total > MAX_GEOMETRY_VERTICES:
+            raise ValueError(f"La geometría excede el máximo de {MAX_GEOMETRY_VERTICES} vértices.")
+        for pt in ring:
+            _check_pt(pt)
+        return running_total
+
+    total = 0
+    if gtype == "LineString":
+        if not isinstance(coords, (list, tuple)) or len(coords) < 2:
+            raise ValueError("LineString inválido (< 2 vértices).")
+        if len(coords) > MAX_GEOMETRY_VERTICES:
+            raise ValueError(f"LineString excede el máximo de {MAX_GEOMETRY_VERTICES} vértices.")
+        for pt in coords:
+            _check_pt(pt)
+        return len(coords)
+
+    if gtype == "Polygon":
+        if not isinstance(coords, (list, tuple)) or not coords:
+            raise ValueError("Polygon sin anillos.")
+        if len(coords) > MAX_POLYGON_RINGS:
+            raise ValueError(f"Polygon excede el máximo de {MAX_POLYGON_RINGS} anillos.")
+        for ring in coords:
+            total = _check_ring(ring, total)
+        return total
+
+    # MultiPolygon
+    if not isinstance(coords, (list, tuple)) or not coords:
+        raise ValueError("MultiPolygon vacío.")
+    if len(coords) > MAX_MULTIPOLYGON_PARTS:
+        raise ValueError(f"MultiPolygon excede el máximo de {MAX_MULTIPOLYGON_PARTS} partes.")
+    for poly in coords:
+        if not isinstance(poly, (list, tuple)) or not poly:
+            raise ValueError("Parte vacía en MultiPolygon.")
+        if len(poly) > MAX_POLYGON_RINGS:
+            raise ValueError(f"Parte de MultiPolygon excede {MAX_POLYGON_RINGS} anillos.")
+        for ring in poly:
+            total = _check_ring(ring, total)
+    return total
+
+
 def _clean_and_normalize_geometry(raw_geom: dict[str, Any], simplify_tolerance: float = 0.0) -> dict[str, Any]:
     if not isinstance(raw_geom, dict):
         raise ValueError("Geometría faltante o con formato inválido.")
@@ -66,6 +126,8 @@ def _clean_and_normalize_geometry(raw_geom: dict[str, Any], simplify_tolerance: 
     coords = raw_geom.get("coordinates")
     if not coords:
         raise ValueError("La geometría no contiene coordenadas.")
+
+    _validate_and_count_raw_coords(gtype, coords)
 
     shp = shapely_shape({"type": gtype, "coordinates": coords})
     if shp.is_empty:
@@ -605,6 +667,7 @@ async def import_sectors_from_geojson(
     skipped_count = 0
     invalid_count = 0
     errors: list[str] = []
+    cumulative_vertices = 0
 
     for idx, feat in enumerate(features, start=1):
         if not isinstance(feat, dict):
@@ -630,13 +693,29 @@ async def import_sectors_from_geojson(
         zone_type = _resolve_zone_type(props, payload.default_zone_type)
 
         try:
-            clean_geom = _clean_and_normalize_geometry(feat.get("geometry") or {})
+            raw_geom = feat.get("geometry") or {}
+            gtype = raw_geom.get("type") if isinstance(raw_geom, dict) else None
+            if isinstance(gtype, str) and gtype in ("Polygon", "MultiPolygon", "LineString"):
+                cumulative_vertices += _validate_and_count_raw_coords(gtype, raw_geom.get("coordinates"))
+                if cumulative_vertices > MAX_TOTAL_GEOJSON_VERTICES:
+                    raise ApiException(
+                        status_code=422,
+                        code="GEOJSON_TOO_LARGE",
+                        message=f"La colección supera el máximo agregado de {MAX_TOTAL_GEOJSON_VERTICES} vértices.",
+                    )
+            clean_geom = _clean_and_normalize_geometry(raw_geom)
             validate_geom_inside_service_area(clean_geom, settings)
-        except (ApiException, ValueError) as exc:
+        except ApiException as exc:
+            if exc.code == "GEOJSON_TOO_LARGE":
+                raise
             invalid_count += 1
-            msg = exc.message if isinstance(exc, ApiException) else str(exc)
             if len(errors) < 20:
-                errors.append(f"{code}: {msg}")
+                errors.append(f"{code}: {exc.message}")
+            continue
+        except ValueError as exc:
+            invalid_count += 1
+            if len(errors) < 20:
+                errors.append(f"{code}: {exc}")
             continue
 
         is_rural = zone_type == ZoneType.RURAL
