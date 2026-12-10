@@ -503,3 +503,80 @@ async def test_force_delete_sector_with_sessions() -> None:
 
         after_sectors = (await client.get("/api/v1/admin/sectors", headers=headers)).json()
         assert all(s["code"] != "URB-01" for s in after_sectors)
+
+
+@pytest.mark.asyncio
+async def test_postgis_topological_smoothing_reduces_micro_bounce_distance() -> None:
+    from pathlib import Path
+    from uuid import uuid4
+
+    from geoalchemy2.shape import from_shape
+    from shapely.geometry import LineString
+    from sqlalchemy.dialects import postgresql
+
+    from app.models.survey_data import SurveySession
+    from app.services.admin_service import build_smoothed_track_km_expr
+    from app.services.geo_utils import compute_simplified_track_km
+
+    # 1. Compilación exacta de expresión PostGIS ST_Length(ST_SimplifyPreserveTopology(track_geom, 0.00003)::geography) / 1000.0
+    compiled = str(build_smoothed_track_km_expr().compile(dialect=postgresql.dialect()))
+    assert "st_length" in compiled.lower()
+    assert "st_simplifypreservetopology" in compiled.lower()
+    assert "geography(geometry,4326)" in compiled.lower()
+
+    # 2. Vista v_sector_density_metrics en SQL contiene el suavizado topológico
+    schema_sql = (Path(__file__).resolve().parents[1] / "sql" / "schema_postgis.sql").read_text(encoding="utf-8")
+    assert "ST_Length(ST_SimplifyPreserveTopology(ss.track_geom, 0.00003)::geography) / 1000.0" in schema_sql
+
+    # 3. Trayectoria recta de ~200 m con micro-zigzags GPS de ±2 m lateral
+    noisy_coords = []
+    for step in range(21):
+        lat = 22.3640 + step * 0.00009  # ~10 m hacia el norte por paso (~200 m total)
+        wobble_lon = 0.00002 if step % 2 == 1 else -0.00002  # ~±2 m lateral (deriva GPS)
+        if step in (0, 20):
+            wobble_lon = 0.0
+        noisy_coords.append((-97.9210 + wobble_lon, lat))
+
+    noisy_geom = from_shape(LineString(noisy_coords), srid=4326)
+    smoothed_m = compute_simplified_track_km(noisy_geom, fallback_distance_m=240.0) * 1000.0
+    assert 195.0 <= smoothed_m <= 205.0
+
+    # Integrado vía DevSeedDb + /api/v1/admin/map-data
+    app = create_dev_app()
+    from app.db.session import get_db
+    from app.dev_server import DevSeedDb
+
+    custom_db = DevSeedDb()
+    ref_sess = next(iter(custom_db.sessions.values()))
+    noisy_sid = uuid4()
+    custom_db.sessions.clear()
+    custom_db.sessions[noisy_sid] = SurveySession(
+        session_id=noisy_sid,
+        package_id=ref_sess.package_id,
+        device_id=ref_sess.device_id,
+        template_id=ref_sess.template_id,
+        sector_id=ref_sess.sector_id,
+        travel_mode=ref_sess.travel_mode,
+        weather_code="clear",
+        started_at=ref_sess.started_at,
+        ended_at=ref_sess.ended_at,
+        notes="Zigzag test",
+        track_geom=noisy_geom,
+        track_distance_m=240.0,
+        on_route_ratio=1.0,
+        observation_count=0,
+        status=ref_sess.status,
+        client_app_version="1.0.0",
+        synced_at=ref_sess.synced_at,
+    )
+
+    async def override_db():
+        yield custom_db
+
+    app.dependency_overrides[get_db] = override_db
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        headers = await _login_admin(client)
+        map_data = (await client.get("/api/v1/admin/map-data", headers=headers)).json()
+        assert 0.195 <= map_data["overview"]["total_km_surveyed"] <= 0.205
+        assert map_data["tracks_geojson"]["features"][0]["properties"]["track_distance_m"] < 210.0

@@ -98,6 +98,8 @@ class FieldMapViewModel(
                 "cat" -> cats += obs.animalCount
             }
         }
+        val minTrackDistance = meta.surveyPackage?.sector?.gpsMinDistanceMeters ?: 4f
+        val filteredPoints = GeoDistance.filterTrackPoints(points, minTrackDistance)
         FieldMapUiState(
             session = session,
             surveyPackage = meta.surveyPackage,
@@ -105,8 +107,8 @@ class FieldMapViewModel(
             styleJson = meta.styleJson,
             sectorBounds = meta.bounds,
             sectorCenter = meta.center,
-            trackSegments = groupTrackSegments(points),
-            distanceMeters = GeoDistance.computeTrackDistanceMeters(points),
+            trackSegments = groupTrackSegments(filteredPoints),
+            distanceMeters = GeoDistance.computeTrackDistanceMeters(points, minTrackDistance),
             observations = observations,
             dogsCount = dogs,
             catsCount = cats,

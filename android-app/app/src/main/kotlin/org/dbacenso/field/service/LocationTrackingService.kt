@@ -40,6 +40,7 @@ import org.dbacenso.field.domain.geo.GpsFixFilter
 import org.dbacenso.field.domain.geo.RouteValidator
 import org.dbacenso.field.domain.model.LiveTrackingStatus
 import org.dbacenso.field.domain.model.SyncState
+import org.dbacenso.field.domain.model.TrackPoint
 import org.dbacenso.field.ui.MainActivity
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
@@ -53,9 +54,14 @@ class LocationTrackingService : Service() {
     private var routeValidator: RouteValidator? = null
     private var activeSessionId: String? = null
     private var activeSectorName: String = ""
+    @Volatile
+    private var activeMinDistanceMeters: Float = 4f
     private var accumulatedDistanceMeters: Double = 0.0
     private var lastPointLat: Double? = null
     private var lastPointLon: Double? = null
+    private var lastValidAnchorLat: Double? = null
+    private var lastValidAnchorLon: Double? = null
+    private var lastValidAnchorAccuracy: Float? = null
     private var currentObservationCount: Int = 0
     private var currentOnRoute: Boolean? = null
     private var lastAcceptedFix: GpsFixFilter.AcceptedFix? = null
@@ -90,9 +96,14 @@ class LocationTrackingService : Service() {
 
                 synchronized(stateLock) {
                     activeSectorName = sectorName
+                    activeMinDistanceMeters = minDistMeters
                     accumulatedDistanceMeters = 0.0
                     lastPointLat = null
                     lastPointLon = null
+                    lastValidAnchorLat = null
+                    lastValidAnchorLon = null
+                    lastValidAnchorAccuracy = null
+                    lastAcceptedFix = null
                     currentObservationCount = 0
                     currentOnRoute = null
                 }
@@ -132,9 +143,14 @@ class LocationTrackingService : Service() {
 
             synchronized(stateLock) {
                 activeSectorName = pkg.sectorName
+                activeMinDistanceMeters = pkg.gpsMinDistanceMeters.coerceAtLeast(0f)
                 accumulatedDistanceMeters = 0.0
                 lastPointLat = null
                 lastPointLon = null
+                lastValidAnchorLat = null
+                lastValidAnchorLon = null
+                lastValidAnchorAccuracy = null
+                lastAcceptedFix = null
                 currentObservationCount = 0
                 currentOnRoute = null
             }
@@ -179,6 +195,7 @@ class LocationTrackingService : Service() {
         trackingInitJob?.cancel()
 
         activeSessionId = sessionId
+        activeMinDistanceMeters = minDistMeters
         firstPointInSegment.set(true)
         routeValidator = runCatching { RouteValidator(sectorGeoJson, bufferMeters) }.getOrNull()
 
@@ -202,28 +219,53 @@ class LocationTrackingService : Service() {
             val maxSeq = existing.maxOfOrNull { it.seqNum } ?: -1
             seqCounter.set(maxSeq + 1)
 
-            var initialDistance = 0.0
-            for (i in 1 until existing.size) {
-                val cur = existing[i]
-                if (cur.isNewSegment) continue
-                val prev = existing[i - 1]
-                initialDistance += GeoDistance.haversineMeters(prev.lat, prev.lon, cur.lat, cur.lon)
+            val domainExisting = existing.map { pt ->
+                TrackPoint(
+                    id = pt.id,
+                    sessionId = pt.sessionId,
+                    seqNum = pt.seqNum,
+                    lat = pt.lat,
+                    lon = pt.lon,
+                    altitudeMeters = pt.altitudeMeters,
+                    accuracyMeters = pt.accuracyMeters,
+                    speedMps = pt.speedMps,
+                    onRoute = pt.onRoute,
+                    isNewSegment = pt.isNewSegment,
+                    recordedAtIso = pt.recordedAtIso,
+                )
             }
+            val filteredExisting = GeoDistance.filterTrackPoints(domainExisting, minDistMeters)
+            val initialDistance = GeoDistance.computeTrackDistanceMeters(domainExisting, minDistMeters)
+            val lastTrackVertex = filteredExisting.lastOrNull() ?: domainExisting.lastOrNull()
 
             val totalDistance: Double
             val obsCount: Int
+            val anchorLat: Double?
+            val anchorLon: Double?
+            val anchorAcc: Float?
             synchronized(stateLock) {
                 accumulatedDistanceMeters += initialDistance
-                lastAcceptedFix = existing.lastOrNull()?.let { lastPt ->
+                lastPointLat = lastTrackVertex?.lat
+                lastPointLon = lastTrackVertex?.lon
+                lastValidAnchorLat = lastTrackVertex?.lat
+                lastValidAnchorLon = lastTrackVertex?.lon
+                lastValidAnchorAccuracy = lastTrackVertex?.accuracyMeters
+                lastAcceptedFix = lastTrackVertex?.let { lastPt ->
                     GpsFixFilter.AcceptedFix(lastPt.lat, lastPt.lon, System.currentTimeMillis())
                 }
                 totalDistance = accumulatedDistanceMeters
                 obsCount = currentObservationCount
+                anchorLat = lastValidAnchorLat
+                anchorLon = lastValidAnchorLon
+                anchorAcc = lastValidAnchorAccuracy
             }
 
             _liveStatus.value = LiveTrackingStatus(
                 isRunning = true,
                 sessionId = sessionId,
+                lastLat = anchorLat,
+                lastLon = anchorLon,
+                accuracyMeters = anchorAcc,
                 pointCount = existing.size,
                 distanceMeters = totalDistance,
                 observationCount = obsCount,
@@ -248,40 +290,145 @@ class LocationTrackingService : Service() {
         }
     }
 
+    /**
+     * Evalúa con filtro cinemático anti-deriva si [newLocation] debe anexarse como vértice al track:
+     * - Descarta `accuracy > 25f` o Null Island `(0.0, 0.0)` para la línea de ruta.
+     * - Si el brigadista está detenido (`speed < 0.4 m/s`), exige `max(minDistanceMeters * 2.5, accuracy * 1.2)`.
+     * - En movimiento normal exige `max(minDistanceMeters, accuracy * 0.85)`.
+     */
+    internal fun shouldRecordTrackPoint(
+        newLocation: Location,
+        minDistanceMeters: Float,
+    ): Boolean {
+        val accuracy = if (newLocation.hasAccuracy()) newLocation.accuracy else 0f
+        val speed = if (newLocation.hasSpeed()) newLocation.speed else 0f
+        val timestampMs = newLocation.time.takeIf { it > 0L } ?: System.currentTimeMillis()
+        return synchronized(stateLock) {
+            GpsFixFilter.shouldRecordTrackPoint(
+                lat = newLocation.latitude,
+                lon = newLocation.longitude,
+                accuracyMeters = accuracy,
+                hasSpeed = newLocation.hasSpeed(),
+                speedMps = speed,
+                minDistanceMeters = minDistanceMeters,
+                lastRecordedLat = lastPointLat,
+                lastRecordedLon = lastPointLon,
+                timestampMs = timestampMs,
+                lastRecordedTimestampMs = lastAcceptedFix?.timestampMs,
+            )
+        }
+    }
+
     private fun persistLocationFix(location: Location) {
         val sessionId = activeSessionId ?: return
-        val timestampMs = location.time.takeIf { it > 0 } ?: System.currentTimeMillis()
+        val timestampMs = location.time.takeIf { it > 0L } ?: System.currentTimeMillis()
+        val accuracy = if (location.hasAccuracy()) location.accuracy else 0f
         val validator = routeValidator
-        val onRoute = validator?.isOnRoute(location.latitude, location.longitude, location.accuracy) ?: true
+        val baseDecision: GpsFixFilter.FixDecision
+        val recordTrackPoint: Boolean
+        val onRoute = validator?.isOnRoute(location.latitude, location.longitude, accuracy) ?: true
         val totalDistance: Double
         val obsCount: Int
         val isNewSeg: Boolean
+        val anchorLat: Double?
+        val anchorLon: Double?
+        val anchorAcc: Float?
+        val currentPointCount: Int
+
         synchronized(stateLock) {
-            val decision = GpsFixFilter.evaluate(
+            baseDecision = GpsFixFilter.evaluate(
                 lat = location.latitude,
                 lon = location.longitude,
-                accuracyMeters = location.accuracy,
+                accuracyMeters = accuracy,
                 timestampMs = timestampMs,
                 previous = lastAcceptedFix,
             )
-            if (!decision.accepted) {
+            if (!baseDecision.accepted) {
                 return
             }
-            isNewSeg = firstPointInSegment.getAndSet(false) || decision.forceNewSegment
-            if (!isNewSeg && lastPointLat != null && lastPointLon != null) {
-                accumulatedDistanceMeters += GeoDistance.haversineMeters(
-                    lastPointLat!!,
-                    lastPointLon!!,
-                    location.latitude,
-                    location.longitude,
-                )
+
+            recordTrackPoint = GpsFixFilter.shouldRecordTrackPoint(
+                lat = location.latitude,
+                lon = location.longitude,
+                accuracyMeters = accuracy,
+                hasSpeed = location.hasSpeed(),
+                speedMps = if (location.hasSpeed()) location.speed else 0f,
+                minDistanceMeters = activeMinDistanceMeters,
+                lastRecordedLat = lastPointLat,
+                lastRecordedLon = lastPointLon,
+                timestampMs = timestampMs,
+                lastRecordedTimestampMs = lastAcceptedFix?.timestampMs,
+            )
+
+            if (accuracy <= GpsFixFilter.MAX_TRACK_ACCURACY_M) {
+                if (recordTrackPoint) {
+                    lastValidAnchorLat = location.latitude
+                    lastValidAnchorLon = location.longitude
+                    lastValidAnchorAccuracy = accuracy
+                    lastAcceptedFix = GpsFixFilter.AcceptedFix(location.latitude, location.longitude, timestampMs)
+                } else {
+                    if (lastValidAnchorLat == null || lastValidAnchorLon == null) {
+                        lastValidAnchorLat = location.latitude
+                        lastValidAnchorLon = location.longitude
+                        lastValidAnchorAccuracy = accuracy
+                    }
+                    // Mantiene viva la marca temporal de GPS mientras el brigadista permanece detenido
+                    // para que reanudar la marcha >60s después no corte falsamente la polilínea.
+                    lastAcceptedFix = GpsFixFilter.AcceptedFix(
+                        lastValidAnchorLat ?: location.latitude,
+                        lastValidAnchorLon ?: location.longitude,
+                        timestampMs,
+                    )
+                }
+            } else if (lastValidAnchorLat == null || lastValidAnchorLon == null) {
+                // Con precisión > 25 m se descarta para el trazo, pero se conserva una posición
+                // inicial de respaldo para anclar avistamientos hasta obtener un fix preciso.
+                lastValidAnchorLat = location.latitude
+                lastValidAnchorLon = location.longitude
+                lastValidAnchorAccuracy = accuracy
             }
-            lastPointLat = location.latitude
-            lastPointLon = location.longitude
-            lastAcceptedFix = GpsFixFilter.AcceptedFix(location.latitude, location.longitude, timestampMs)
-            currentOnRoute = onRoute
+
+            if (recordTrackPoint) {
+                isNewSeg = firstPointInSegment.getAndSet(false) || baseDecision.forceNewSegment
+                if (!isNewSeg && lastPointLat != null && lastPointLon != null) {
+                    accumulatedDistanceMeters += GeoDistance.haversineMeters(
+                        lastPointLat!!,
+                        lastPointLon!!,
+                        location.latitude,
+                        location.longitude,
+                    )
+                }
+                lastPointLat = location.latitude
+                lastPointLon = location.longitude
+                currentOnRoute = onRoute
+            } else {
+                isNewSeg = false
+                if (currentOnRoute == null) {
+                    currentOnRoute = onRoute
+                }
+            }
+
             totalDistance = accumulatedDistanceMeters
             obsCount = currentObservationCount
+            anchorLat = lastValidAnchorLat
+            anchorLon = lastValidAnchorLon
+            anchorAcc = lastValidAnchorAccuracy
+            currentPointCount = seqCounter.get()
+        }
+
+        if (!recordTrackPoint) {
+            _liveStatus.value = _liveStatus.value.copy(
+                isRunning = true,
+                sessionId = sessionId,
+                lastLat = anchorLat,
+                lastLon = anchorLon,
+                accuracyMeters = anchorAcc ?: accuracy,
+                onRoute = currentOnRoute ?: onRoute,
+                pointCount = currentPointCount,
+                distanceMeters = totalDistance,
+                observationCount = obsCount,
+            )
+            return
         }
 
         val seq = seqCounter.getAndIncrement()
@@ -291,7 +438,7 @@ class LocationTrackingService : Service() {
             lat = location.latitude,
             lon = location.longitude,
             altitudeMeters = if (location.hasAltitude()) location.altitude else null,
-            accuracyMeters = location.accuracy,
+            accuracyMeters = accuracy,
             speedMps = if (location.hasSpeed()) location.speed else null,
             onRoute = onRoute,
             isNewSegment = isNewSeg,
@@ -304,9 +451,9 @@ class LocationTrackingService : Service() {
             _liveStatus.value = LiveTrackingStatus(
                 isRunning = true,
                 sessionId = sessionId,
-                lastLat = location.latitude,
-                lastLon = location.longitude,
-                accuracyMeters = location.accuracy,
+                lastLat = anchorLat,
+                lastLon = anchorLon,
+                accuracyMeters = accuracy,
                 onRoute = onRoute,
                 pointCount = seq + 1,
                 distanceMeters = totalDistance,
@@ -326,9 +473,13 @@ class LocationTrackingService : Service() {
         activeSessionId = null
         synchronized(stateLock) {
             activeSectorName = ""
+            activeMinDistanceMeters = 4f
             accumulatedDistanceMeters = 0.0
             lastPointLat = null
             lastPointLon = null
+            lastValidAnchorLat = null
+            lastValidAnchorLon = null
+            lastValidAnchorAccuracy = null
             lastAcceptedFix = null
             currentObservationCount = 0
             currentOnRoute = null

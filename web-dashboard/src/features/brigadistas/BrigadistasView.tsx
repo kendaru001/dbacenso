@@ -398,8 +398,17 @@ export function BrigadistasView() {
             <code style={{ fontSize: "0.78rem", color: "var(--muted)" }}>{previewToken.deep_link}</code>
 
             <div className="no-print" style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() =>
+                  void copyLink(`${window.location.origin}/campo?token=${previewToken.token_code}`)
+                }
+              >
+                <Copy size={14} /> Copiar Link PWA (/campo)
+              </button>
               <button type="button" className="btn" onClick={() => void copyLink(previewToken.deep_link)}>
-                <Copy size={14} /> Copiar Enlace
+                <Copy size={14} /> Enlace App Android
               </button>
               <button
                 type="button"

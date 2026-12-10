@@ -6,10 +6,10 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID, uuid4
 
-from geoalchemy2 import WKBElement
+from geoalchemy2 import Geography, WKBElement
 from geoalchemy2.shape import from_shape, to_shape
 from shapely.geometry import shape as shapely_shape
-from sqlalchemy import select
+from sqlalchemy import case, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -34,11 +34,67 @@ from app.schemas.admin import (
     TokenCreateRequest,
     TokenOut,
 )
-from app.services.geo_utils import wkb_to_geojson
+from app.services.geo_utils import (
+    TRACK_SIMPLIFY_TOLERANCE_DEG,
+    compute_simplified_track_km,
+    wkb_to_geojson,
+)
 
 METERS_PER_DEG_LAT = 111_320.0
 ALTAMIRA_COS_LAT = math.cos(math.radians(22.5))
 TOKEN_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def build_smoothed_track_km_expr(tolerance_deg: float = TRACK_SIMPLIFY_TOLERANCE_DEG) -> Any:
+    """Expresión PostGIS para longitud en km eliminando micro-rebotes (~3 m):
+    ST_Length(ST_SimplifyPreserveTopology(track_geom, 0.00003)::geography) / 1000.0.
+    """
+    return (
+        func.ST_Length(
+            cast(
+                func.ST_SimplifyPreserveTopology(SurveySession.track_geom, tolerance_deg),
+                Geography(geometry_type="GEOMETRY", srid=4326),
+            )
+        )
+        / 1000.0
+    )
+
+
+async def _compute_smoothed_session_distances_m(
+    db: AsyncSession,
+    sessions: list[SurveySession],
+) -> dict[UUID, float]:
+    """Calcula metros recorridos suavizados topológicamente (PostGIS en prod, Shapely en dev/test)."""
+    if not sessions:
+        return {}
+
+    if isinstance(db, AsyncSession):
+        session_ids = [s.session_id for s in sessions]
+        smoothed_km_col = case(
+            (SurveySession.track_geom.is_not(None), build_smoothed_track_km_expr()),
+            else_=SurveySession.track_distance_m / 1000.0,
+        ).label("smoothed_km")
+        dist_stmt = select(SurveySession.session_id, smoothed_km_col).where(
+            SurveySession.session_id.in_(session_ids)
+        )
+        rows = (await db.execute(dist_stmt)).all()
+        if rows:
+            return {
+                sid: max(float(km_val or 0.0) * 1000.0, 0.0)
+                for sid, km_val in rows
+            }
+
+    return {
+        sess.session_id: max(
+            compute_simplified_track_km(
+                sess.track_geom,
+                fallback_distance_m=float(sess.track_distance_m or 0.0),
+            )
+            * 1000.0,
+            0.0,
+        )
+        for sess in sessions
+    }
 
 
 def _field(obj: Any, name: str, default: Any = None) -> Any:
@@ -227,6 +283,7 @@ async def get_dashboard_map_data(
         filtered_sessions.append(sess)
 
     session_by_id: dict[UUID, SurveySession] = {s.session_id: s for s in filtered_sessions}
+    smoothed_distances_m = await _compute_smoothed_session_distances_m(db, filtered_sessions)
 
     # Filtrar observaciones
     filtered_obs_features: list[dict[str, Any]] = []
@@ -246,10 +303,11 @@ async def get_dashboard_map_data(
     brigadista_stats: dict[UUID, dict[str, Any]] = {}
 
     for sess in filtered_sessions:
+        sess_distance_m = smoothed_distances_m.get(sess.session_id, float(sess.track_distance_m or 0.0))
         st = sector_stats.get(sess.sector_id)
         if st is not None:
             st["sessions"] += 1
-            st["distance_m"] += float(sess.track_distance_m or 0.0)
+            st["distance_m"] += sess_distance_m
 
         dev = device_by_id.get(sess.device_id)
         b_name = dev.brigadista_name if dev else f"Dispositivo {str(sess.device_id)[:6]}"
@@ -268,7 +326,7 @@ async def get_dashboard_map_data(
             },
         )
         b_stat["sessions"] += 1
-        b_stat["distance_m"] += float(sess.track_distance_m or 0.0)
+        b_stat["distance_m"] += sess_distance_m
 
     total_obs_records = 0
     total_animals = 0
@@ -440,7 +498,8 @@ async def get_dashboard_map_data(
     track_features: list[dict[str, Any]] = []
     total_distance_m = 0.0
     for sess in filtered_sessions:
-        total_distance_m += float(sess.track_distance_m or 0.0)
+        sess_distance_m = smoothed_distances_m.get(sess.session_id, float(sess.track_distance_m or 0.0))
+        total_distance_m += sess_distance_m
         track_json = _geom_to_geojson(sess.track_geom)
         if track_json is None:
             continue
@@ -456,7 +515,7 @@ async def get_dashboard_map_data(
                     "sector_name": sec.name if sec else "",
                     "brigadista_name": dev.brigadista_name if dev else "",
                     "travel_mode": sess.travel_mode.value if hasattr(sess.travel_mode, "value") else str(sess.travel_mode),
-                    "track_distance_m": round(float(sess.track_distance_m or 0.0), 1),
+                    "track_distance_m": round(sess_distance_m, 1),
                     "on_route_ratio": round(float(sess.on_route_ratio or 0.0), 3),
                     "started_at": _parse_iso_dt(sess.started_at).isoformat(),
                 },

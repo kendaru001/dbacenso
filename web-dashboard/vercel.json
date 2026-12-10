@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/).*)",
+      "source": "/((?!assets/|sw\\.js$|registerSW\\.js$|workbox-.*|manifest\\.webmanifest$|pwa-.*\\.png$).*)",
       "destination": "/index.html"
     }
   ],
@@ -27,11 +27,11 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(), camera=(), microphone=()"
+          "value": "geolocation=(self), camera=(self), microphone=()"
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://tiles.openfreemap.org; connect-src 'self' https:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self';"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://tiles.openfreemap.org; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self';"
         }
       ]
     }

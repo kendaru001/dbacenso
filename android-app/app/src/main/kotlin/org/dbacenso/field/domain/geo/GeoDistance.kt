@@ -26,13 +26,60 @@ object GeoDistance {
         return EARTH_RADIUS_METERS * c
     }
 
-    /** Suma distancias consecutivas del track respetando cortes entre segmentos. */
-    fun computeTrackDistanceMeters(points: List<TrackPoint>): Double {
-        if (points.size < 2) return 0.0
+    /**
+     * Depura vértices de una sesión usando el mismo filtro cinemático anti-deriva que
+     * [LocationTrackingService], evitando zigzags por micro-rebotes estáticos o fixes > 25 m.
+     */
+    fun filterTrackPoints(
+        points: List<TrackPoint>,
+        minDistanceMeters: Float = 4f,
+    ): List<TrackPoint> {
+        if (points.isEmpty()) return emptyList()
+        val filtered = ArrayList<TrackPoint>(points.size)
+        var anchor: TrackPoint? = null
+        var pendingNewSegment = false
+
+        for (pt in points) {
+            if (pt.isNewSegment) {
+                pendingNewSegment = true
+                anchor = null
+            }
+            val speedMps = pt.speedMps
+            val recorded = GpsFixFilter.shouldRecordTrackPoint(
+                lat = pt.lat,
+                lon = pt.lon,
+                accuracyMeters = pt.accuracyMeters,
+                hasSpeed = speedMps != null && speedMps.isFinite() && speedMps >= 0f,
+                speedMps = speedMps ?: 0f,
+                minDistanceMeters = minDistanceMeters,
+                lastRecordedLat = anchor?.lat,
+                lastRecordedLon = anchor?.lon,
+            )
+            if (!recorded) continue
+
+            val effectivePoint = if (pendingNewSegment && !pt.isNewSegment) {
+                pt.copy(isNewSegment = true)
+            } else {
+                pt
+            }
+            filtered += effectivePoint
+            anchor = effectivePoint
+            pendingNewSegment = false
+        }
+        return filtered
+    }
+
+    /** Suma distancias consecutivas del track depurado respetando cortes entre segmentos. */
+    fun computeTrackDistanceMeters(
+        points: List<TrackPoint>,
+        minDistanceMeters: Float = 4f,
+    ): Double {
+        val cleanPoints = filterTrackPoints(points, minDistanceMeters)
+        if (cleanPoints.size < 2) return 0.0
         var total = 0.0
-        for (i in 1 until points.size) {
-            val prev = points[i - 1]
-            val cur = points[i]
+        for (i in 1 until cleanPoints.size) {
+            val prev = cleanPoints[i - 1]
+            val cur = cleanPoints[i]
             if (cur.isNewSegment) continue
             total += haversineMeters(prev.lat, prev.lon, cur.lat, cur.lon)
         }

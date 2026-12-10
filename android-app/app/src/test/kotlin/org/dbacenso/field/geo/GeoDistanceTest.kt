@@ -83,4 +83,58 @@ class GeoDistanceTest {
         assertEquals("346 m", GeoDistance.formatDistance(345.6))
         assertEquals("1.25 km", GeoDistance.formatDistance(1250.0))
     }
+
+    @Test
+    fun stationary20PointsWithFiveMeterDriftProduceZeroMetersAndSingleVertex() {
+        // Colonia Los Presidentes Sector 3 (Altamira): 1 punto inicial + 19 rebotes estáticos ±5 m
+        val anchorLat = 22.36520
+        val anchorLon = -97.92100
+        val degLat5m = 5.0 / 111_320.0
+        val degLon5m = 5.0 / (111_320.0 * 0.9248)
+
+        val offsets = listOf(
+            0.0 to 0.0,
+            degLat5m to 0.0,
+            -degLat5m to 0.0,
+            0.0 to degLon5m,
+            0.0 to -degLon5m,
+            degLat5m * 0.7 to degLon5m * 0.7,
+            -degLat5m * 0.7 to -degLon5m * 0.7,
+            degLat5m * 0.6 to -degLon5m * 0.6,
+            -degLat5m * 0.6 to degLon5m * 0.6,
+            degLat5m * 0.9 to 0.0,
+            -degLat5m * 0.9 to 0.0,
+            0.0 to degLon5m * 0.9,
+            0.0 to -degLon5m * 0.9,
+            degLat5m * 0.5 to degLon5m * 0.5,
+            -degLat5m * 0.5 to -degLon5m * 0.5,
+            degLat5m * 0.8 to -degLon5m * 0.2,
+            -degLat5m * 0.2 to degLon5m * 0.8,
+            degLat5m * 0.4 to degLon5m * 0.4,
+            -degLat5m * 0.4 to -degLon5m * 0.4,
+            0.0 to 0.0,
+        )
+        assertEquals(20, offsets.size)
+
+        val stationaryTrack = offsets.mapIndexed { idx, (dLat, dLon) ->
+            TrackPoint(
+                sessionId = "los-presidentes-stop",
+                seqNum = idx,
+                lat = anchorLat + dLat,
+                lon = anchorLon + dLon,
+                altitudeMeters = null,
+                accuracyMeters = 6f,
+                speedMps = 0.2f, // Brigadista detenido capturando avistamiento (< 0.4 m/s)
+                onRoute = true,
+                isNewSegment = idx == 0,
+                recordedAtIso = "2026-12-10T12:00:${idx.toString().padStart(2, '0')}Z",
+            )
+        }
+
+        val filteredVertices = GeoDistance.filterTrackPoints(stationaryTrack, minDistanceMeters = 4f)
+        val computedDistance = GeoDistance.computeTrackDistanceMeters(stationaryTrack, minDistanceMeters = 4f)
+
+        assertEquals(1, filteredVertices.size)
+        assertEquals(0.0, computedDistance, 0.0001)
+    }
 }

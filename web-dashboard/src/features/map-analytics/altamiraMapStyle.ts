@@ -1,5 +1,9 @@
 import maplibregl, { type StyleSpecification } from "maplibre-gl";
 import { Protocol } from "pmtiles";
+import {
+  registerOfflinePmTilesArchive,
+  resolvePmTilesUrl,
+} from "../campo/services/pmtilesOfflineStore";
 
 export const ALTAMIRA_CENTER: [number, number] = [-97.9369, 22.3958];
 
@@ -8,13 +12,14 @@ export const ALTAMIRA_MAX_BOUNDS: [[number, number], [number, number]] = [
   [-97.70, 23.02],
 ];
 
-let protocolRegistered = false;
+let protocolInstance: Protocol | null = null;
 
-export function ensurePmTilesProtocol(): void {
-  if (protocolRegistered) return;
-  const protocol = new Protocol();
-  maplibregl.addProtocol("pmtiles", protocol.tile);
-  protocolRegistered = true;
+export function ensurePmTilesProtocol(pmtilesPathOrUrl = "/api/v1/maps/altamira_28003.pmtiles"): void {
+  if (!protocolInstance) {
+    protocolInstance = new Protocol();
+    maplibregl.addProtocol("pmtiles", protocolInstance.tile);
+  }
+  registerOfflinePmTilesArchive(protocolInstance, resolvePmTilesUrl(pmtilesPathOrUrl));
 }
 
 export type BaseMapMode = "local_pmtiles" | "openfreemap";

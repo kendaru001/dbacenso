@@ -98,6 +98,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.dbacenso.field.data.map.OfflineMapStyleBuilder
 import org.dbacenso.field.domain.geo.AltamiraBounds
 import org.dbacenso.field.domain.geo.GeoDistance
 import org.dbacenso.field.domain.model.AnswerValue
@@ -120,7 +121,6 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
-import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
@@ -343,6 +343,8 @@ fun FieldMapScreen(
 
     LaunchedEffect(
         loadedStyle,
+        state.surveyPackage?.sector?.id,
+        state.surveyPackage?.sector?.name,
         state.surveyPackage?.sector?.geoJsonGeometry,
         state.trackSegments,
         state.observations,
@@ -1232,7 +1234,6 @@ private fun OfflineMapView(
     )
 }
 
-private const val SRC_SECTOR = "src_sector"
 private const val SRC_TRACK_ON = "src_track_on"
 private const val SRC_TRACK_OFF = "src_track_off"
 private const val SRC_OBS = "src_observations"
@@ -1240,20 +1241,7 @@ private const val SRC_ME = "src_current_location"
 private const val SRC_PIN_LINK = "src_pin_link"
 
 private fun initOverlayLayers(style: Style) {
-    if (style.getSource(SRC_SECTOR) == null) {
-        style.addSource(GeoJsonSource(SRC_SECTOR))
-        style.addLayer(
-            FillLayer("layer_sector_fill", SRC_SECTOR).withProperties(
-                PropertyFactory.fillColor(Color.argb(38, 0, 117, 122)),
-            ),
-        )
-        style.addLayer(
-            LineLayer("layer_sector_line", SRC_SECTOR).withProperties(
-                PropertyFactory.lineColor(Color.rgb(0, 117, 122)),
-                PropertyFactory.lineWidth(3f),
-            ),
-        )
-    }
+    OfflineMapStyleBuilder.addSectorPolygonLayers(style)
 
     if (style.getSource(SRC_TRACK_ON) == null) {
         style.addSource(GeoJsonSource(SRC_TRACK_ON))
@@ -1313,6 +1301,8 @@ private fun initOverlayLayers(style: Style) {
             ),
         )
     }
+
+    OfflineMapStyleBuilder.addSectorLabelLayer(style)
 }
 
 private fun updateMapSources(
@@ -1321,9 +1311,13 @@ private fun updateMapSources(
     isPlacingPin: Boolean,
     pinTargetLatLng: LatLng?,
 ) {
-    state.surveyPackage?.sector?.geoJsonGeometry?.let { rawGeoJson ->
-        style.getSourceAs<GeoJsonSource>(SRC_SECTOR)?.setGeoJson(rawGeoJson)
-    }
+    val sector = state.surveyPackage?.sector
+    OfflineMapStyleBuilder.updateSectorSources(
+        style = style,
+        sectorId = sector?.id,
+        sectorName = sector?.name,
+        sectorGeoJson = sector?.geoJsonGeometry,
+    )
 
     val onFeatures = state.trackSegments
         .filter { it.onRoute && it.points.size >= 2 }

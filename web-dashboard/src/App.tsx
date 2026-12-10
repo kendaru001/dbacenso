@@ -3,6 +3,7 @@ import { LogOut, Map, MapPin, PawPrint, Users } from "lucide-react";
 import { gisApi, setUnauthorizedHandler } from "./api/client";
 import { LoginView } from "./features/auth/LoginView";
 import { BrigadistasView } from "./features/brigadistas/BrigadistasView";
+import { CampoApp } from "./features/campo/CampoApp";
 import { MapAnalyticsView } from "./features/map-analytics/MapAnalyticsView";
 import { SectorsView } from "./features/sectors/SectorsView";
 import type { AdminUser, DashboardMapData, MapFilters } from "./types/gis";
@@ -19,6 +20,10 @@ const INITIAL_FILTERS: MapFilters = {
 };
 
 export function App() {
+  if (typeof window !== "undefined" && window.location.pathname.startsWith("/campo")) {
+    return <CampoApp />;
+  }
+
   const [user, setUser] = useState<AdminUser | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);

@@ -1,0 +1,331 @@
+.campo-shell {
+  min-height: 100dvh;
+  width: 100%;
+  background: #f5f3f2;
+  color: #161314;
+  display: flex;
+  flex-direction: column;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.campo-topbar {
+  background: linear-gradient(95deg, #6d1a2e 0%, #521121 100%);
+  color: #ffffff;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 12px;
+  border-bottom: 3px solid #d4a017;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.campo-topbar h1 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.campo-topbar p {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: #f4dce0;
+}
+
+.campo-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.campo-card {
+  background: #ffffff;
+  border: 1.5px solid #dcd5d3;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 4px 14px rgba(22, 19, 20, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.campo-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid #cdc4c2;
+  font-size: 1rem;
+  font-weight: 600;
+  background: #ffffff;
+  color: #161314;
+}
+
+.campo-input:focus {
+  outline: none;
+  border-color: #b3282d;
+}
+
+.campo-btn-giant {
+  min-height: 60px;
+  border-radius: 14px;
+  border: none;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  touch-action: manipulation;
+}
+
+.campo-btn-primary {
+  background: #b3282d;
+  color: #ffffff;
+}
+
+.campo-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.campo-btn-emerald {
+  background: #00875a;
+  color: #ffffff;
+}
+
+.campo-btn-secondary {
+  background: #ffffff;
+  color: #1c191a;
+  border: 2px solid #cdc4c2;
+}
+
+.campo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.campo-pill-ok {
+  background: #00875a;
+  color: #ffffff;
+}
+
+.campo-pill-danger {
+  background: #de350b;
+  color: #ffffff;
+}
+
+.campo-pill-warn {
+  background: #ff991f;
+  color: #1c191a;
+}
+
+.campo-pill-neutral {
+  background: rgba(255, 255, 255, 0.94);
+  color: #1c191a;
+  border: 1.5px solid #dcd5d3;
+}
+
+.campo-cockpit {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #dfe7e3;
+}
+
+.campo-map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.campo-hud-top {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 8px;
+  right: 8px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.campo-hud-card {
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #d4ccc9;
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.campo-wakelock-banner {
+  pointer-events: auto;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.campo-wakelock-banner.active {
+  background: rgba(0, 135, 90, 0.94);
+  color: #ffffff;
+}
+
+.campo-wakelock-banner.warn {
+  background: rgba(255, 243, 214, 0.97);
+  color: #6b4e00;
+  border: 1.5px solid #d4a017;
+}
+
+.campo-bottom-bar {
+  position: absolute;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: 10px;
+  right: 10px;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid #d4ccc9;
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  display: flex;
+  gap: 8px;
+}
+
+.campo-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 22;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.campo-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(22, 19, 20, 0.56);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.campo-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 22px 22px 0 0;
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.campo-progress-segments {
+  display: grid;
+  gap: 6px;
+}
+
+.campo-progress-seg {
+  height: 7px;
+  border-radius: 999px;
+  background: #e7e1df;
+  transition: background 0.15s ease;
+}
+
+.campo-progress-seg.done {
+  background: #00875a;
+}
+
+.campo-progress-seg.active {
+  background: #b3282d;
+}
+
+.campo-option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.campo-option-card {
+  min-height: 76px;
+  border-radius: 14px;
+  border: 2px solid #d4ccc9;
+  background: #ffffff;
+  color: #161314;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.campo-option-card.selected {
+  border-color: #b3282d;
+  background: #fae5e6;
+  color: #6d1a2e;
+}
+
+.campo-undo-toast {
+  position: fixed;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  width: calc(100% - 24px);
+  max-width: 460px;
+  background: #1c191a;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

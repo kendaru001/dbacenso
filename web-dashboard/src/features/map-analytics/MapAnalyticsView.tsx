@@ -39,6 +39,195 @@ function escapeHtml(value: unknown): string {
 
 const emptyFc: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
+type LngLat = [number, number];
+
+function pointInRing(lon: number, lat: number, ring: number[][]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersects = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-18) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInPolygonRings(lon: number, lat: number, rings: number[][][]): boolean {
+  if (rings.length === 0 || !pointInRing(lon, lat, rings[0])) return false;
+  for (let h = 1; h < rings.length; h++) {
+    if (pointInRing(lon, lat, rings[h])) return false;
+  }
+  return true;
+}
+
+function ringSignedArea(ring: number[][]): number {
+  let acc = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    acc += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+  }
+  return acc / 2;
+}
+
+function polygonInteriorPoint(rings: number[][][]): LngLat | null {
+  if (rings.length === 0 || rings[0].length < 3) return null;
+  const outer = rings[0];
+
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let shoelaceArea = 0;
+  let cxAcc = 0;
+  let cyAcc = 0;
+  const ySet = new Set<number>();
+
+  for (let i = 0; i < outer.length; i++) {
+    const [x0, y0] = outer[i];
+    if (y0 < minY) minY = y0;
+    if (y0 > maxY) maxY = y0;
+    ySet.add(y0);
+    if (i < outer.length - 1) {
+      const [x1, y1] = outer[i + 1];
+      const cross = x0 * y1 - x1 * y0;
+      shoelaceArea += cross;
+      cxAcc += (x0 + x1) * cross;
+      cyAcc += (y0 + y1) * cross;
+    }
+  }
+
+  if (Math.abs(shoelaceArea) > 1e-14) {
+    const factor = 1 / (3 * shoelaceArea);
+    const cx = cxAcc * factor;
+    const cy = cyAcc * factor;
+    if (Number.isFinite(cx) && Number.isFinite(cy) && pointInPolygonRings(cx, cy, rings)) {
+      return [cx, cy];
+    }
+  }
+
+  // Fallback estilo JTS InteriorPointArea: bisección por scanline horizontal dentro del polígono
+  const sortedYs = Array.from(ySet).sort((a, b) => a - b);
+  const scanYs: number[] = [(minY + maxY) / 2];
+  for (let i = 0; i < sortedYs.length - 1; i++) {
+    const mid = (sortedYs[i] + sortedYs[i + 1]) / 2;
+    if (mid > minY && mid < maxY) scanYs.push(mid);
+  }
+
+  let bestPoint: LngLat | null = null;
+  let bestSpan = -1;
+
+  for (const y of scanYs) {
+    const xs: number[] = [];
+    for (const ring of rings) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if ((yi <= y && yj > y) || (yj <= y && yi > y)) {
+          const x = xi + ((y - yi) * (xj - xi)) / (yj - yi);
+          if (Number.isFinite(x)) xs.push(x);
+        }
+      }
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const midX = (xs[k] + xs[k + 1]) / 2;
+      const span = xs[k + 1] - xs[k];
+      if (span > bestSpan && pointInPolygonRings(midX, y, rings)) {
+        bestSpan = span;
+        bestPoint = [midX, y];
+      }
+    }
+    if (bestPoint && bestSpan > 0) break;
+  }
+
+  return bestPoint ?? [outer[0][0], outer[0][1]];
+}
+
+function lineMidpoint(coords: number[][]): LngLat | null {
+  if (coords.length === 0) return null;
+  if (coords.length === 1) return [coords[0][0], coords[0][1]];
+  let total = 0;
+  for (let i = 1; i < coords.length; i++) {
+    total += Math.hypot(coords[i][0] - coords[i - 1][0], coords[i][1] - coords[i - 1][1]);
+  }
+  const half = total / 2;
+  let walked = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const dx = coords[i][0] - coords[i - 1][0];
+    const dy = coords[i][1] - coords[i - 1][1];
+    const seg = Math.hypot(dx, dy);
+    if (walked + seg >= half && seg > 0) {
+      const t = (half - walked) / seg;
+      return [coords[i - 1][0] + dx * t, coords[i - 1][1] + dy * t];
+    }
+    walked += seg;
+  }
+  const mid = coords[Math.floor(coords.length / 2)];
+  return [mid[0], mid[1]];
+}
+
+function computeInteriorPointForGeometry(geometry: GeoJSON.Geometry | null | undefined): LngLat | null {
+  if (!geometry) return null;
+  switch (geometry.type) {
+    case "Point":
+      return [geometry.coordinates[0], geometry.coordinates[1]];
+    case "Polygon":
+      return polygonInteriorPoint(geometry.coordinates);
+    case "MultiPolygon": {
+      let bestPoly: number[][][] | null = null;
+      let maxAbsArea = -1;
+      for (const poly of geometry.coordinates) {
+        if (poly.length === 0) continue;
+        const area = Math.abs(ringSignedArea(poly[0]));
+        if (area > maxAbsArea) {
+          maxAbsArea = area;
+          bestPoly = poly;
+        }
+      }
+      return bestPoly ? polygonInteriorPoint(bestPoly) : null;
+    }
+    case "LineString":
+      return lineMidpoint(geometry.coordinates);
+    case "MultiLineString": {
+      const longest = geometry.coordinates.reduce<number[][]>(
+        (best, cur) => (cur.length > best.length ? cur : best),
+        [],
+      );
+      return lineMidpoint(longest);
+    }
+    default:
+      return null;
+  }
+}
+
+function buildSectorLabelPointsCollection(sectorsFc: GeoJSON.FeatureCollection): GeoJSON.FeatureCollection {
+  const seenKeys = new Set<string>();
+  const labelFeatures: GeoJSON.Feature<GeoJSON.Point>[] = [];
+
+  for (const feat of sectorsFc.features) {
+    const props = (feat.properties ?? {}) as Record<string, unknown>;
+    const dedupeKey = String(props.id ?? props.code ?? props.name ?? labelFeatures.length);
+    if (seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(dedupeKey);
+
+    const interior = computeInteriorPointForGeometry(feat.geometry);
+    if (!interior) continue;
+
+    labelFeatures.push({
+      type: "Feature",
+      geometry: {
+        type: "Point",
+        coordinates: interior,
+      },
+      properties: { ...props },
+    });
+  }
+
+  return {
+    type: "FeatureCollection",
+    features: labelFeatures,
+  };
+}
+
 export function MapAnalyticsView({
   data,
   loading,
@@ -73,10 +262,13 @@ export function MapAnalyticsView({
 
   const syncOverlayDataAndVisibility = (map: MapLibreMap, currentData: DashboardMapData | null) => {
     const sectorsSrc = map.getSource("src-sectors") as GeoJSONSource | undefined;
+    const sectorLabelsSrc = map.getSource("src-sector-labels") as GeoJSONSource | undefined;
     const tracksSrc = map.getSource("src-tracks") as GeoJSONSource | undefined;
     const obsSrc = map.getSource("src-observations") as GeoJSONSource | undefined;
 
-    sectorsSrc?.setData(currentData?.sectors_geojson ?? emptyFc);
+    const sectorsFc = currentData?.sectors_geojson ?? emptyFc;
+    sectorsSrc?.setData(sectorsFc);
+    sectorLabelsSrc?.setData(buildSectorLabelPointsCollection(sectorsFc));
     tracksSrc?.setData(currentData?.tracks_geojson ?? emptyFc);
     obsSrc?.setData(currentData?.observations_geojson ?? emptyFc);
 
@@ -90,8 +282,10 @@ export function MapAnalyticsView({
   };
 
   const attachOverlayLayers = (map: MapLibreMap) => {
+    const initialSectorsFc = latestDataRef.current?.sectors_geojson ?? emptyFc;
+
     if (!map.getSource("src-sectors")) {
-      map.addSource("src-sectors", { type: "geojson", data: latestDataRef.current?.sectors_geojson ?? emptyFc });
+      map.addSource("src-sectors", { type: "geojson", data: initialSectorsFc });
       map.addLayer({
         id: "sectors-fill",
         type: "fill",
@@ -126,21 +320,31 @@ export function MapAnalyticsView({
           "line-width": 2.4,
         },
       });
+    }
+
+    if (!map.getSource("src-sector-labels")) {
+      map.addSource("src-sector-labels", {
+        type: "geojson",
+        data: buildSectorLabelPointsCollection(initialSectorsFc),
+      });
       map.addLayer({
         id: "sectors-labels",
         type: "symbol",
-        source: "src-sectors",
+        source: "src-sector-labels",
         minzoom: 12.2,
         layout: {
+          "symbol-placement": "point",
           "text-field": ["get", "name"],
           "text-font": ["Noto Sans Bold"],
-          "text-size": ["interpolate", ["linear"], ["zoom"], 12.2, 10, 15.5, 13],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 12.2, 10.5, 15.5, 13],
           "text-max-width": 12,
+          "text-allow-overlap": false,
+          "text-ignore-placement": false,
         },
         paint: {
           "text-color": "#6d1a2e",
           "text-halo-color": "#ffffff",
-          "text-halo-width": 1.6,
+          "text-halo-width": 2.0,
         },
       });
     }

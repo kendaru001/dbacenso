@@ -1,12 +1,159 @@
 package org.dbacenso.field.data.map
 
+import android.graphics.Color
+import org.dbacenso.field.domain.geo.GeoJsonGeometryParser
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.Point
 import java.io.File
 
 /**
  * Construye estilos JSON compatibles con MapLibre Native v11 para fuentes offline
- * `.pmtiles` (`pmtiles://file://...`), `.mbtiles` (vía servidor loopback) o estilo base mínimo sin red.
+ * `.pmtiles` (`pmtiles://file://...`), `.mbtiles` (vía servidor loopback) o estilo base mínimo sin red,
+ * y separa las capas de polígonos de sectores de su capa independiente de etiquetas centroides.
  */
 object OfflineMapStyleBuilder {
+
+    const val SRC_SECTOR = "src_sector"
+    const val SRC_SECTOR_LABELS = "src_sector_labels"
+    const val LAYER_SECTOR_FILL = "layer_sector_fill"
+    const val LAYER_SECTOR_LINE = "layer_sector_line"
+    const val LAYER_SECTOR_LABELS = "layer_sector_labels"
+    private const val PROP_SECTOR_NAME = "sector_name"
+
+    data class SectorOverlayInput(
+        val id: String,
+        val name: String,
+        val geoJsonGeometry: String,
+    )
+
+    data class SectorInteriorLabelPoint(
+        val id: String,
+        val name: String,
+        val lat: Double,
+        val lon: Double,
+    )
+
+    /**
+     * Calcula el punto interior garantizado por JTS (`jtsGeometry.interiorPoint`) para
+     * posicionar una única etiqueta dentro de cada polígono/ruta (incluso en colonias cóncavas).
+     */
+    fun computeSectorInteriorLabelPoint(
+        id: String,
+        sectorName: String,
+        geoJsonGeometry: String,
+    ): SectorInteriorLabelPoint? {
+        val cleanName = sectorName.trim()
+        if (cleanName.isEmpty()) return null
+        val jtsGeometry = runCatching { GeoJsonGeometryParser.parse(geoJsonGeometry) }.getOrNull()
+            ?: return null
+        if (jtsGeometry.isEmpty) return null
+
+        val interior = jtsGeometry.interiorPoint
+        if (interior.isEmpty || !interior.x.isFinite() || !interior.y.isFinite()) {
+            return null
+        }
+        return SectorInteriorLabelPoint(
+            id = id,
+            name = cleanName,
+            lat = interior.y,
+            lon = interior.x,
+        )
+    }
+
+    /** Construye una FeatureCollection de puntos únicos por sector para alimentar [SRC_SECTOR_LABELS]. */
+    fun buildSectorLabelFeatureCollection(sectors: List<SectorOverlayInput>): FeatureCollection {
+        val seenIds = HashSet<String>(sectors.size)
+        val features = ArrayList<Feature>(sectors.size)
+        for (sector in sectors) {
+            if (!seenIds.add(sector.id)) continue
+            val point = computeSectorInteriorLabelPoint(sector.id, sector.name, sector.geoJsonGeometry)
+                ?: continue
+            val feature = Feature.fromGeometry(Point.fromLngLat(point.lon, point.lat))
+            feature.addStringProperty(PROP_SECTOR_NAME, point.name)
+            features += feature
+        }
+        return FeatureCollection.fromFeatures(features)
+    }
+
+    /** Inicializa de forma separada la capa de polígonos del sector ([SRC_SECTOR]). */
+    fun addSectorPolygonLayers(style: Style) {
+        if (style.getSource(SRC_SECTOR) == null) {
+            style.addSource(GeoJsonSource(SRC_SECTOR))
+            style.addLayer(
+                FillLayer(LAYER_SECTOR_FILL, SRC_SECTOR).withProperties(
+                    PropertyFactory.fillColor(Color.argb(38, 0, 117, 122)),
+                ),
+            )
+            style.addLayer(
+                LineLayer(LAYER_SECTOR_LINE, SRC_SECTOR).withProperties(
+                    PropertyFactory.lineColor(Color.rgb(0, 117, 122)),
+                    PropertyFactory.lineWidth(3f),
+                ),
+            )
+        }
+    }
+
+    /**
+     * Inicializa el [GeoJsonSource] independiente [SRC_SECTOR_LABELS] y su [SymbolLayer]
+     * con `textAllowOverlap(false)` y halo blanco de `2.0f` para evitar etiquetas duplicadas en tiles.
+     */
+    fun addSectorLabelLayer(style: Style) {
+        if (style.getSource(SRC_SECTOR_LABELS) == null) {
+            style.addSource(GeoJsonSource(SRC_SECTOR_LABELS))
+            style.addLayer(
+                SymbolLayer(LAYER_SECTOR_LABELS, SRC_SECTOR_LABELS).withProperties(
+                    PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_POINT),
+                    PropertyFactory.textField(Expression.get(PROP_SECTOR_NAME)),
+                    PropertyFactory.textFont(arrayOf("Noto Sans Bold")),
+                    PropertyFactory.textSize(13f),
+                    PropertyFactory.textMaxWidth(12f),
+                    PropertyFactory.textColor(Color.rgb(109, 26, 46)),
+                    PropertyFactory.textHaloColor(Color.WHITE),
+                    PropertyFactory.textHaloWidth(2.0f),
+                    PropertyFactory.textAllowOverlap(false),
+                    PropertyFactory.textIgnorePlacement(false),
+                ),
+            )
+        }
+    }
+
+    /** Actualiza tanto el contorno del polígono como su punto interior de etiqueta por separado. */
+    fun updateSectorSources(
+        style: Style,
+        sectorId: String?,
+        sectorName: String?,
+        sectorGeoJson: String?,
+    ) {
+        if (sectorGeoJson != null) {
+            style.getSourceAs<GeoJsonSource>(SRC_SECTOR)?.setGeoJson(sectorGeoJson)
+        } else {
+            style.getSourceAs<GeoJsonSource>(SRC_SECTOR)?.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
+        }
+
+        val labelCollection = if (!sectorId.isNullOrBlank() && !sectorName.isNullOrBlank() && !sectorGeoJson.isNullOrBlank()) {
+            buildSectorLabelFeatureCollection(
+                listOf(
+                    SectorOverlayInput(
+                        id = sectorId,
+                        name = sectorName,
+                        geoJsonGeometry = sectorGeoJson,
+                    ),
+                ),
+            )
+        } else {
+            FeatureCollection.fromFeatures(emptyList())
+        }
+        style.getSourceAs<GeoJsonSource>(SRC_SECTOR_LABELS)?.setGeoJson(labelCollection)
+    }
 
     fun buildStyleJson(
         bundleFormat: String?,
