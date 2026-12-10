@@ -308,3 +308,24 @@ def test_settings_normalizes_railway_postgres_database_url() -> None:
     assert s1.database_url == "postgresql+asyncpg://user:pass@postgres.railway.internal:5432/postgis_db"
     assert s2.database_url == "postgresql+asyncpg://user:pass@host:5432/db"
     assert s3.database_url == "postgresql+asyncpg://user:pass@host:5432/db"
+
+
+def test_alembic_sql_splitter_preserves_plpgsql_dollar_quoted_blocks() -> None:
+    import importlib.util
+    from pathlib import Path
+
+    backend_root = Path(__file__).resolve().parents[1]
+    mig_path = backend_root / "migrations" / "versions" / "20261209_0001_initial_postgis_schema.py"
+    spec = importlib.util.spec_from_file_location("initial_mig", mig_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    schema_sql = (backend_root / "sql" / "schema_postgis.sql").read_text(encoding="utf-8")
+    stmts = mod._split_sql_statements(schema_sql)
+
+    fn_stmts = [s for s in stmts if "CREATE OR REPLACE FUNCTION set_updated_at" in s]
+    assert len(fn_stmts) == 1
+    assert fn_stmts[0].count("$$") == 2
+    assert "NEW.updated_at = NOW();" in fn_stmts[0]
+    assert any("CREATE OR REPLACE VIEW v_sector_density_metrics" in s for s in stmts)
